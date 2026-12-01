@@ -12,12 +12,13 @@ Baca dulu file docs/rancangan-database-api.pdf (terutama bab Arsitektur dan Road
 
 Buatkan fondasi proyek "Rapor Digital SMK" (SMK IT AL-ABROR) dengan struktur monorepo:
 rapor-digital-smk/
-  backend/    (Laravel, PHP >= 8.2)
+  backend/    (Laravel 13, PHP 8.5)
   frontend/   (Next.js App Router + TypeScript + Tailwind CSS)
   docs/       (biarkan isinya apa adanya)
   README.md
 
-Backend (Laravel, API-only):
+Backend (Laravel 13, API-only):
+- Versi & cara jalan: Laravel 13 dengan PHP 8.5 (PHP terbaru yang didukung Laravel 13 adalah 8.3–8.5). Semua layanan jalan lewat Docker Compose di root repo (docker-compose.yml, backend/Dockerfile, frontend/Dockerfile sudah tersedia) — jalankan perintah php/composer/npm lewat container (docker compose exec backend ... / docker compose exec frontend ...), jangan install PHP/Node/PostgreSQL manual. Catatan: PDF rancangan ditulis saat asumsi Laravel 12/PHP 8.2; keputusan pemilik proyek 2026-12-01 memperbarui versi menjadi Laravel 13 + PHP 8.5 + Docker — ikuti versi ini, aturan lain tetap persis PDF.
 - Database PostgreSQL (atur .env.example dengan DB_CONNECTION=pgsql; JANGAN pakai MySQL/SQLite untuk konfigurasi utama).
 - Install Laravel Sanctum untuk autentikasi token API.
 - Semua API di bawah prefix /api/v1.
@@ -76,7 +77,7 @@ Terima kasih, ini jawaban atas 3 klarifikasimu:
 
 3. Urutan kerja: BENAR — kerjakan Fase 0 dulu, lalu BERHENTI dan laporkan hasilnya (termasuk hasil php artisan test/about dan npm run build). Jangan lanjut ke Fase 1 sebelum saya cek dan menyetujui hasil Fase 0.
 
-Sebelum mulai, verifikasi dulu environment dari terminal: powershell bisa dipanggil, php -v (>= 8.2), composer --version, node -v, npm -v, dan psql --version. Kalau ada yang masih gagal, berhenti dan laporkan yang mana — jangan memaksakan inisialisasi proyek.
+Sebelum mulai, verifikasi dulu environment dari terminal: powershell bisa dipanggil, php -v (target 8.5; Laravel 13 mendukung PHP 8.3–8.5), composer --version, node -v, npm -v, dan psql --version. Kalau ada yang masih gagal, berhenti dan laporkan yang mana — jangan memaksakan inisialisasi proyek.
 ```
 
 ## Catatan pemakaian

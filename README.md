@@ -12,10 +12,13 @@ Sistem rapor digital untuk **SMK IT AL-ABROR** (tingkat SMK, Kelas X/XI/XII), me
 
 | Bagian | Teknologi |
 |---|---|
-| Backend / API | Laravel (PHP >= 8.2), API-only, Laravel Sanctum (token) |
-| Database | PostgreSQL |
-| Frontend | Next.js (App Router) + TypeScript + Tailwind CSS |
+| Backend / API | **Laravel 13** di **PHP 8.5** (Laravel 13 mendukung PHP 8.3–8.5), API-only, Laravel Sanctum (token) |
+| Database | PostgreSQL 17 |
+| Frontend | Next.js (App Router) + TypeScript + Tailwind CSS, Node 24 |
 | Editor teks | Quill.js — untuk Capaian Kompetensi & catatan (bukan tabel) |
+| Lingkungan jalan | **Docker Compose** — satu perintah menjalankan backend, frontend, dan database |
+
+Catatan versi: dokumen rancangan (PDF) ditulis dengan asumsi Laravel 12 / PHP 8.2; keputusan pemilik proyek 2026-12-01 memperbaruinya menjadi **Laravel 13 + PHP terbaru (8.5) + Docker**. Skema database, format API, dan aturan bisnis di PDF tidak berubah.
 
 Semua API di bawah prefix `/api/v1`. Format respons mengikuti dokumen rancangan Bab 8: sukses `{ "data": ..., "meta": { ... } }`, error `{ "message": "...", "errors": { ... } }` (tanpa field `success`).
 
@@ -35,15 +38,16 @@ rapor-digital-smk/
 - `docs/prompt-fase-0-1.md` — prompt siap tempel untuk agen AI per fase.
 - Mockup tampilan (login + dashboard Admin/Guru/Wali Kelas) dibuat di Muse dan menjadi acuan layout frontend.
 
-## Cara kerja di repo ini (Codespaces)
+## Cara kerja di repo ini (Codespaces + Docker)
 
-Repo ini dikembangkan langsung di GitHub lewat **GitHub Codespaces** (editor VS Code di browser + terminal Linux), supaya tidak perlu install PHP/Composer/Node/PostgreSQL di Windows. Langkah lengkapnya ada di **PANDUAN-CODESPACES.md**.
+Repo ini dikembangkan langsung di GitHub lewat **GitHub Codespaces** (editor VS Code di browser + terminal Linux), supaya tidak perlu install PHP/Composer/Node/PostgreSQL di Windows. Semua layanan jalan lewat **Docker Compose**. Langkah lengkapnya ada di **PANDUAN-CODESPACES.md**.
 
 Ringkasnya:
 
 1. Buka repo → tombol **Code** → tab **Codespaces** → **Create codespace on main**.
-2. Di terminal Codespace, jalankan PostgreSQL lewat Docker (perintah ada di panduan).
-3. Kerjakan **Fase 0** (fondasi), berhenti dan cek hasilnya, baru lanjut **Fase 1** (migration 17 tabel, model, seeder, login Sanctum).
+2. Buat proyek Laravel 13 dan Next.js (perintah satu kali, ada di panduan).
+3. Jalankan semua dengan satu perintah: `docker compose up --build` — backend di http://localhost:8000, frontend di http://localhost:3000, PostgreSQL di port 5432.
+4. Kerjakan **Fase 0** (fondasi), berhenti dan cek hasilnya, baru lanjut **Fase 1** (migration 17 tabel, model, seeder, login Sanctum).
 
 ## Roadmap
 
