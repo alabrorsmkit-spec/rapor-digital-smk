@@ -121,11 +121,46 @@ export default function DashboardShell({
                 {LABEL_PERAN[peranAktif] ?? peranAktif}
               </span>
             )}
+            <Link href="/profil" className="text-emerald-700 hover:underline">
+              Profil
+            </Link>
             <button onClick={keluar} className="text-emerald-700 hover:underline">
               Keluar
             </button>
           </div>
         </header>
+
+        {/* Navigasi layar kecil: sidebar disembunyikan di HP, menu yang sama
+            ditampilkan sebagai deretan tautan yang dapat digeser. */}
+        <nav className="flex gap-1.5 overflow-x-auto bg-emerald-900 px-3 py-2 text-emerald-50 md:hidden">
+          {menu.flatMap((item, i) =>
+            item.children
+              ? [
+                  <span key={`g-${i}`} className="shrink-0 px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-emerald-300">
+                    {item.label}
+                  </span>,
+                  ...item.children.map((c) => (
+                    <Link
+                      key={c.href + c.label}
+                      href={c.href}
+                      className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-emerald-700 font-semibold" : "bg-emerald-800"}`}
+                    >
+                      {c.label}
+                    </Link>
+                  )),
+                ]
+              : [
+                  <Link
+                    key={i}
+                    href={item.href ?? "#"}
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-emerald-700 font-semibold" : "bg-emerald-800"}`}
+                  >
+                    {item.label}
+                  </Link>,
+                ]
+          )}
+        </nav>
+
         <main className="flex-1 p-5">{children}</main>
       </div>
     </div>

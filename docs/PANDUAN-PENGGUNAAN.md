@@ -23,6 +23,11 @@ Akun awal:
 | Guru | NUPTK guru | NUPTK guru (bawaan saat guru dibuat admin) |
 | Wali Kelas | NUPTK guru | sama — peran wali kelas menempel pada akun guru yang ditetapkan sebagai wali |
 
+**Ganti password & profil:** setiap pengguna dapat mengganti passwordnya
+sendiri dan melengkapi profil (NIP, tempat/tanggal lahir, pendidikan, foto)
+lewat menu **Profil** di kanan atas. Password awal guru adalah NUPTK —
+sebaiknya segera diganti setelah pertama kali masuk.
+
 **Lupa password?** Guru menghubungi admin; admin mereset dari menu
 Data Guru → Reset Password. Password baru berlaku segera dan sesi lama guru
 tersebut otomatis dicabut.
@@ -67,8 +72,10 @@ Selama semester berjalan:
 
 ## 3. Guru
 
-Menu kiri tersusun **per mata pelajaran**, dengan kelas-kelasnya di bawahnya.
-Pilih kelas untuk membuka halaman pengampu. Langkah pengisian nilai:
+Menu kiri tersusun **per mata pelajaran**, dengan kelas-kelasnya di bawahnya
+(di HP, menu tampil sebagai deretan tautan di bawah bilah atas). Pilih kelas
+untuk membuka halaman pengampu. Pengingat dari admin/wali kelas tampil di
+beranda guru. Langkah pengisian nilai:
 
 1. **Bobot** — tentukan bobot Sumatif dan SAS (mis. `1 : 1` untuk 50:50,
    atau `2 : 1`). Bobot 0 pada SAS berarti nilai rapor = rerata Sumatif saja.

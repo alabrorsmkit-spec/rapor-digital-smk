@@ -60,6 +60,33 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * PUT /auth/password — ganti password sendiri (Bab 8.1).
+     * Password lama wajib benar; token lain dicabut, token saat ini dipertahankan.
+     */
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'password_lama' => ['required', 'string'],
+            'password_baru' => ['required', 'string', 'min:6', 'max:100'],
+        ]);
+
+        $user = $request->user();
+
+        if (! \Illuminate\Support\Facades\Hash::check($validated['password_lama'], $user->password)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'password_lama' => ['Password lama tidak sesuai.'],
+            ]);
+        }
+
+        $user->update(['password' => $validated['password_baru']]);
+
+        $tokenSaatIni = $user->currentAccessToken()?->id;
+        $user->tokens()->when($tokenSaatIni, fn ($q) => $q->where('id', '!=', $tokenSaatIni))->delete();
+
+        return ApiResponse::success(['message' => 'Password berhasil diganti.']);
+    }
+
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
@@ -93,6 +120,7 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'guru_id' => $user->guru_id,
+            'foto_url' => $user->foto_profil ? \Illuminate\Support\Facades\Storage::disk('public')->url($user->foto_profil) : null,
             'guru' => $user->guru ? [
                 'id' => $user->guru->id,
                 'nama' => $user->guru->nama,

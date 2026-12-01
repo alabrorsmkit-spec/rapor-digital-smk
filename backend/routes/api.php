@@ -31,12 +31,17 @@ Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login')
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
     Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
+    Route::put('/auth/password', [AuthController::class, 'updatePassword'])->name('auth.password');
+    Route::get('/profil', [\App\Http\Controllers\Api\V1\ProfilController::class, 'show'])->name('profil.show');
+    Route::put('/profil', [\App\Http\Controllers\Api\V1\ProfilController::class, 'update'])->name('profil.update');
+    Route::post('/profil/foto', [\App\Http\Controllers\Api\V1\ProfilController::class, 'updateFoto'])->name('profil.foto');
 });
 
 // Guru — penilaian (Bab 8, endpoint guru), hanya peran guru;
 // pengampu guru lain dijawab 404 oleh GuruController::gmk().
 Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function () {
     Route::get('/kelas-anda', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'index'])->name('guru.kelas-anda');
+    Route::get('/pengingat', [\App\Http\Controllers\Api\V1\Guru\PengingatController::class, 'index'])->name('guru.pengingat');
     Route::get('/guru-mapel-kelas/{gmk}', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'show'])->name('guru.beranda-kelas');
 
     Route::get('/guru-mapel-kelas/{gmk}/bobot', [\App\Http\Controllers\Api\V1\Guru\BobotController::class, 'show'])->name('guru.bobot.show');
