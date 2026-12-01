@@ -56,7 +56,7 @@ File `docs/rancangan-database-api.pdf` belum ada di repo. Upload manual: buka fo
 ## 5. Urutan kerja
 
 1. Cek Fase 0: `docker compose exec backend php artisan test` dan `docker compose exec frontend npm run build` harus tanpa error (keduanya sudah lolos uji sebelum kode ini di-commit).
-2. **Fase 1 sudah selesai** (migration semua tabel, model, seeder, login Sanctum — cek dengan `docker compose exec backend php artisan test`). Untuk data contoh lokal, jalankan juga `docker compose exec backend php artisan db:seed --class=DevSeeder`. CRUD data master admin juga sudah selesai (endpoint `/admin/*`, khusus peran admin). Fase 2 Penilaian Guru juga sudah selesai (endpoint `/guru/*`, khusus peran guru). Fase 3 Excel juga sudah selesai (template/upload/export guru + impor/export siswa admin). Fase 4 Wali Kelas dan Fase 5 Frontend juga sudah selesai — aplikasi kini utuh: API lengkap (Bab 8) dan semua halaman terhubung (login, admin, guru, wali kelas). Sisa hanya penguat opsional (panduan penggunaan, cadangan data).
+2. **Fase 1 sudah selesai** (migration semua tabel, model, seeder, login Sanctum — cek dengan `docker compose exec backend php artisan test`). Untuk data contoh lokal, jalankan juga `docker compose exec backend php artisan db:seed --class=DevSeeder`. CRUD data master admin juga sudah selesai (endpoint `/admin/*`, khusus peran admin). Fase 2 Penilaian Guru juga sudah selesai (endpoint `/guru/*`, khusus peran guru). Fase 3 Excel juga sudah selesai (template/upload/export guru + impor/export siswa admin). Seluruh roadmap sudah selesai: Fase 4 Wali Kelas, Fase 5 Frontend (semua halaman terhubung ke API), dan Fase Penguat — panduan penggunaan ada di `docs/PANDUAN-PENGGUNAAN.md`, cadangan database lewat `scripts/backup-db.sh`.
 
 ## Catatan
 
