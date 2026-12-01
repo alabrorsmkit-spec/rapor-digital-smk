@@ -52,6 +52,10 @@ Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function
     Route::get('/guru-mapel-kelas/{gmk}/nilai-sas', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sasIndex'])->name('guru.nilai-sas.index');
     Route::put('/guru-mapel-kelas/{gmk}/nilai-sas', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sasUpdate'])->name('guru.nilai-sas.update');
 
+    Route::get('/guru-mapel-kelas/{gmk}/template', [\App\Http\Controllers\Api\V1\Guru\ExcelController::class, 'template'])->name('guru.excel.template');
+    Route::post('/guru-mapel-kelas/{gmk}/upload', [\App\Http\Controllers\Api\V1\Guru\ExcelController::class, 'upload'])->name('guru.excel.upload');
+    Route::get('/guru-mapel-kelas/{gmk}/export', [\App\Http\Controllers\Api\V1\Guru\ExcelController::class, 'export'])->name('guru.excel.export');
+
     Route::get('/guru-mapel-kelas/{gmk}/penilaian', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'index'])->name('guru.penilaian');
     Route::put('/guru-mapel-kelas/{gmk}/penilaian/{siswaId}/capaian', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'capaianUpdate'])->name('guru.penilaian.capaian');
     Route::post('/guru-mapel-kelas/{gmk}/penilaian/{siswaId}/capaian/regenerasi', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'capaianRegenerasi'])->name('guru.penilaian.capaian.regenerasi');
@@ -69,6 +73,12 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
 
     Route::apiResource('jurusan', JurusanController::class);
     Route::apiResource('mapel', MapelController::class);
+
+    // Excel siswa didaftarkan SEBELUM resource agar /siswa/template
+    // tidak tertangkap sebagai /siswa/{siswa}.
+    Route::get('/siswa/template', [\App\Http\Controllers\Api\V1\Admin\SiswaExcelController::class, 'template'])->name('admin.siswa.template');
+    Route::post('/siswa/import', [\App\Http\Controllers\Api\V1\Admin\SiswaExcelController::class, 'import'])->name('admin.siswa.import');
+    Route::get('/siswa/export', [\App\Http\Controllers\Api\V1\Admin\SiswaExcelController::class, 'export'])->name('admin.siswa.export');
     Route::apiResource('siswa', SiswaController::class);
 
     Route::apiResource('guru', GuruController::class);
