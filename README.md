@@ -52,5 +52,5 @@ Ringkasnya:
 ## Roadmap
 
 1. **Fase 0 — SELESAI (kode sudah di repo ini).** Fondasi monorepo Laravel 13 + Next.js, konfigurasi PostgreSQL, Sanctum terpasang, CORS, endpoint `GET /api/v1/health`, format respons Bab 8 (`app/Support/ApiResponse.php`), halaman placeholder `/login` `/admin` `/guru` `/wali-kelas`. Teruji: `php artisan test` 3 lolos, `npm run build` sukses.
-2. **Fase 1** — Migration 17 tabel, model & relasi, factory, seeder, login dengan konteks Tahun Ajaran + Semester.
+2. **Fase 1 — SELESAI (kode sudah di repo ini).** Migration semua tabel rancangan (dokumen menyebut 17 tabel inti; daftar namanya berisi 18 termasuk pengingat & audit_log — kedelapan belasnya dibuat), model & relasi, factory, DatabaseSeeder (admin dari .env ADMIN_PASSWORD + tahun ajaran 2026/2027 aktif) & DevSeeder (data contoh TKJ mockup), login Sanctum dengan konteks Tahun Ajaran + Semester, endpoint publik GET /konteks-login, middleware peran (multi-peran per akun). Teruji: migrate:fresh --seed di PostgreSQL asli, 13 tes lolos, login langsung terbukti (token + roles + konteks).
 3. Fase berikutnya — data master admin, penilaian guru, pantau upload & cetak rapor wali kelas (mengikuti dokumen rancangan).
