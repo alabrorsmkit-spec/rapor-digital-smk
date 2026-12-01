@@ -56,7 +56,7 @@ File `docs/rancangan-database-api.pdf` belum ada di repo. Upload manual: buka fo
 ## 5. Urutan kerja
 
 1. Cek Fase 0: `docker compose exec backend php artisan test` dan `docker compose exec frontend npm run build` harus tanpa error (keduanya sudah lolos uji sebelum kode ini di-commit).
-2. **Fase 1 sudah selesai** (migration semua tabel, model, seeder, login Sanctum — cek dengan `docker compose exec backend php artisan test`). Untuk data contoh lokal, jalankan juga `docker compose exec backend php artisan db:seed --class=DevSeeder`. Fase berikutnya: CRUD data master admin (prompt menyusul di `docs/`).
+2. **Fase 1 sudah selesai** (migration semua tabel, model, seeder, login Sanctum — cek dengan `docker compose exec backend php artisan test`). Untuk data contoh lokal, jalankan juga `docker compose exec backend php artisan db:seed --class=DevSeeder`. CRUD data master admin juga sudah selesai (endpoint `/admin/*`, khusus peran admin). Fase berikutnya: Penilaian Guru (TP, Sumatif, SAS, hitung rapor, Kirim).
 
 ## Catatan
 
