@@ -1,0 +1,25 @@
+# Umum
+.env
+.env.*
+!.env.example
+*.log
+
+# Laravel (backend)
+backend/vendor/
+backend/node_modules/
+backend/public/hot
+backend/storage/*.key
+backend/.phpunit.result.cache
+
+# Next.js (frontend)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
