@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api, berandaPeran, getSession, setSession, type Konteks, type Session, type SessionUser } from "@/lib/api";
 
 const FITUR = [
   { judul: "Rapor Digital", isi: "Nilai Kurikulum Merdeka terhitung otomatis" },
@@ -9,19 +11,78 @@ const FITUR = [
   { judul: "Aman & Terpercaya", isi: "Nilai terkunci setelah dikirim, perubahan tercatat" },
 ];
 
+interface KonteksLogin {
+  tahun_ajaran: { id: number; nama: string; is_active: boolean }[];
+  semester: string[];
+}
+
+interface LoginResponse {
+  token: string;
+  user: SessionUser;
+  roles: string[];
+  konteks: Konteks;
+}
+
 /**
- * Halaman login meniru mockup Rapor Digital SMK (pola RDM):
- * panel branding kiri + form kanan (Username/NUPTK, password dengan
- * tombol lihat, Tahun Ajaran, Semester, tombol Login).
- * Fase 0: form belum terhubung ke API — login Sanctum dikerjakan Fase 1.
+ * Halaman login meniru mockup (pola RDM): panel branding kiri + form kanan.
+ * Terhubung ke API: dropdown Tahun Ajaran dari GET /konteks-login,
+ * masuk lewat POST /auth/login (Sanctum) dengan konteks yang dipilih.
  */
 export default function LoginPage() {
+  const router = useRouter();
   const [lihatPassword, setLihatPassword] = useState(false);
-  const [info, setInfo] = useState<string | null>(null);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [taId, setTaId] = useState<number | "">("");
+  const [semester, setSemester] = useState<"ganjil" | "genap">("ganjil");
+  const [daftarTa, setDaftarTa] = useState<KonteksLogin["tahun_ajaran"]>([]);
+  const [gagal, setGagal] = useState<string | null>(null);
+  const [sibuk, setSibuk] = useState(false);
+
+  useEffect(() => {
+    if (getSession()) {
+      router.replace(berandaPeran(getSession()!.roles));
+      return;
+    }
+    api
+      .publik<KonteksLogin>("GET", "/konteks-login")
+      .then((k) => {
+        setDaftarTa(k.tahun_ajaran);
+        const aktif = k.tahun_ajaran.find((t) => t.is_active) ?? k.tahun_ajaran[0];
+        if (aktif) setTaId(aktif.id);
+      })
+      .catch(() => setGagal("Tidak dapat menghubungi server. Periksa apakah backend sedang berjalan."));
+  }, [router]);
+
+  async function masuk(e: React.FormEvent) {
+    e.preventDefault();
+    if (taId === "") return;
+    setSibuk(true);
+    setGagal(null);
+    try {
+      const hasil = await api.publik<LoginResponse>("POST", "/auth/login", {
+        username,
+        password,
+        tahun_ajaran_id: taId,
+        semester,
+      });
+      const sesi: Session = {
+        token: hasil.token,
+        user: hasil.user,
+        roles: hasil.roles,
+        konteks: hasil.konteks,
+      };
+      setSession(sesi);
+      router.replace(berandaPeran(hasil.roles));
+    } catch (err) {
+      setGagal(err instanceof Error ? err.message : "Login gagal.");
+    } finally {
+      setSibuk(false);
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-slate-100">
-      {/* Panel branding */}
       <div className="hidden w-1/2 flex-col justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 px-12 text-white lg:flex">
         <p className="text-sm font-semibold uppercase tracking-widest text-emerald-200">
           SMK IT AL-ABROR
@@ -48,17 +109,8 @@ export default function LoginPage() {
         </ul>
       </div>
 
-      {/* Form login */}
       <div className="flex flex-1 items-center justify-center px-5 py-10">
-        <form
-          className="w-full max-w-md rounded-2xl bg-white p-7 shadow"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setInfo(
-              "Fase 0: form ini kerangka tampilan. Login ke API (Sanctum) disambungkan pada Fase 1."
-            );
-          }}
-        >
+        <form className="w-full max-w-md rounded-2xl bg-white p-7 shadow" onSubmit={masuk}>
           <h2 className="text-2xl font-bold text-slate-900">Masuk</h2>
           <p className="mt-1 text-sm text-slate-500">
             Rapor Digital SMK — SMK IT AL-ABROR
@@ -69,6 +121,8 @@ export default function LoginPage() {
             <input
               required
               autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               placeholder="Masukkan username atau NUPTK"
             />
@@ -81,6 +135,8 @@ export default function LoginPage() {
                 required
                 type={lihatPassword ? "text" : "password"}
                 autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-20 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 placeholder="Masukkan password"
               />
@@ -98,42 +154,46 @@ export default function LoginPage() {
             <label className="block text-sm font-medium text-slate-700">
               Tahun Ajaran
               <select
+                required
+                value={taId}
+                onChange={(e) => setTaId(Number(e.target.value))}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
-                defaultValue="2026/2027"
               >
-                <option>2026/2027</option>
-                <option>2025/2026</option>
+                {daftarTa.length === 0 && <option value="">Memuat…</option>}
+                {daftarTa.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nama}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block text-sm font-medium text-slate-700">
               Semester
               <select
+                value={semester}
+                onChange={(e) => setSemester(e.target.value as "ganjil" | "genap")}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
-                defaultValue="Ganjil"
               >
-                <option>Ganjil</option>
-                <option>Genap</option>
+                <option value="ganjil">Ganjil</option>
+                <option value="genap">Genap</option>
               </select>
             </label>
           </div>
 
           <button
             type="submit"
-            className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700"
+            disabled={sibuk || taId === ""}
+            className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            Login
+            {sibuk ? "Memeriksa…" : "Login"}
           </button>
 
-          {info && (
-            <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-              {info}
-            </p>
+          {gagal && (
+            <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{gagal}</p>
           )}
 
-          <p className="mt-4 text-center text-sm">
-            <span className="cursor-pointer text-blue-600 hover:underline">
-              Lupa Password Admin?
-            </span>
+          <p className="mt-4 text-center text-sm text-slate-500">
+            Lupa password? Guru menghubungi admin untuk reset password.
           </p>
         </form>
       </div>
