@@ -33,6 +33,31 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
 });
 
+// Guru — penilaian (Bab 8, endpoint guru), hanya peran guru;
+// pengampu guru lain dijawab 404 oleh GuruController::gmk().
+Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function () {
+    Route::get('/kelas-anda', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'index'])->name('guru.kelas-anda');
+    Route::get('/guru-mapel-kelas/{gmk}', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'show'])->name('guru.beranda-kelas');
+
+    Route::get('/guru-mapel-kelas/{gmk}/bobot', [\App\Http\Controllers\Api\V1\Guru\BobotController::class, 'show'])->name('guru.bobot.show');
+    Route::put('/guru-mapel-kelas/{gmk}/bobot', [\App\Http\Controllers\Api\V1\Guru\BobotController::class, 'update'])->name('guru.bobot.update');
+
+    Route::get('/guru-mapel-kelas/{gmk}/tp', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'index'])->name('guru.tp.index');
+    Route::post('/guru-mapel-kelas/{gmk}/tp', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'store'])->name('guru.tp.store');
+    Route::put('/guru-mapel-kelas/{gmk}/tp/{tpId}', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'update'])->name('guru.tp.update');
+    Route::delete('/guru-mapel-kelas/{gmk}/tp/{tpId}', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'destroy'])->name('guru.tp.destroy');
+
+    Route::get('/guru-mapel-kelas/{gmk}/nilai-sumatif', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sumatifIndex'])->name('guru.nilai-sumatif.index');
+    Route::put('/guru-mapel-kelas/{gmk}/nilai-sumatif', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sumatifUpdate'])->name('guru.nilai-sumatif.update');
+    Route::get('/guru-mapel-kelas/{gmk}/nilai-sas', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sasIndex'])->name('guru.nilai-sas.index');
+    Route::put('/guru-mapel-kelas/{gmk}/nilai-sas', [\App\Http\Controllers\Api\V1\Guru\NilaiController::class, 'sasUpdate'])->name('guru.nilai-sas.update');
+
+    Route::get('/guru-mapel-kelas/{gmk}/penilaian', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'index'])->name('guru.penilaian');
+    Route::put('/guru-mapel-kelas/{gmk}/penilaian/{siswaId}/capaian', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'capaianUpdate'])->name('guru.penilaian.capaian');
+    Route::post('/guru-mapel-kelas/{gmk}/penilaian/{siswaId}/capaian/regenerasi', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'capaianRegenerasi'])->name('guru.penilaian.capaian.regenerasi');
+    Route::post('/guru-mapel-kelas/{gmk}/kirim', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'kirim'])->name('guru.kirim');
+});
+
 // Admin — data master & pengaturan (Bab 8.2), hanya peran admin
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');
