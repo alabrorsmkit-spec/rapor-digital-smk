@@ -14,6 +14,7 @@ const MENU: MenuItem[] = [
   { label: "Data Siswa", href: "/admin/siswa" },
   { label: "Data Kelas", href: "/admin/kelas" },
   { label: "Pengampu (Guru–Mapel–Kelas)", href: "/admin/pengampu" },
+  { label: "Audit Log", href: "/admin/audit-log" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

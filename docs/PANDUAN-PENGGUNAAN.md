@@ -69,6 +69,8 @@ Selama semester berjalan:
 - **Buka Kembali** (menu Pengampu, hanya untuk nilai terkirim): membuka kunci
   nilai agar guru dapat memperbaiki. **Alasan wajib diisi** dan tercatat di
   audit log. Setelah guru selesai, guru mengirim ulang dari halamannya.
+- **Audit Log**: riwayat semua pengiriman nilai dan pembukaan kembali
+  (siapa, kapan, dan alasan pembukaan) — untuk menelusuri perubahan nilai.
 
 ## 3. Guru
 

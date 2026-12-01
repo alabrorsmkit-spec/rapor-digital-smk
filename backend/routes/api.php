@@ -91,6 +91,7 @@ Route::middleware(['auth:sanctum', 'role:wali_kelas'])->prefix('wali-kelas')->gr
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');
     Route::get('/monitoring', MonitoringController::class)->name('admin.monitoring');
+    Route::get('/audit-log', [\App\Http\Controllers\Api\V1\Admin\AuditLogController::class, 'index'])->name('admin.audit-log');
 
     Route::apiResource('tahun-ajaran', TahunAjaranController::class);
     Route::post('/tahun-ajaran/{tahun_ajaran}/aktifkan', [TahunAjaranController::class, 'aktifkan'])
