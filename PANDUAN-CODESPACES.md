@@ -8,21 +8,24 @@ Seluruh proyek jalan dengan **Docker**: Laravel 13 (PHP 8.5), Next.js (Node 24),
 2. Klik tombol hijau **Code** → tab **Codespaces** → **Create codespace on main**.
 3. Tunggu sampai editor terbuka dan terminal siap (pertama kali bisa beberapa menit). Konfigurasi `.devcontainer/` menyiapkan PHP 8.5, Composer, Node 24, dan Docker di dalam Codespace.
 
-## 2. Buat proyek Laravel 13 & Next.js (satu kali, Fase 0)
+## 2. Status proyek — Fase 0 sudah dibuat
 
-Folder `backend/` dan `frontend/` awalnya hanya berisi penanda + Dockerfile. Buat proyeknya memakai container sekali jalan (tidak perlu PHP/Node di mesin Codespace itu sendiri):
+Proyek Laravel 13 dan Next.js **sudah dibuat dan ada di repo ini** (backend/ dan frontend/), lengkap dengan Sanctum, konfigurasi PostgreSQL, CORS, endpoint `GET /api/v1/health`, format respons Bab 8, dan halaman placeholder `/login`, `/admin`, `/guru`, `/wali-kelas`. Tidak perlu menjalankan `create-project` lagi.
+
+Persiapan satu kali sebelum pertama kali menjalankan:
 
 ```
-rm backend/.gitkeep frontend/.gitkeep
-
-docker run --rm -v "$PWD":/work -w /work composer:latest \
-  composer create-project laravel/laravel backend "^13.0"
-
-docker run --rm -v "$PWD":/work -w /work node:24 \
-  npx --yes create-next-app@latest frontend --typescript --tailwind --app --use-npm
+cp backend/.env.example backend/.env
 ```
 
-Perintah pertama menghasilkan **Laravel 13** (otomatis memakai PHP terbaru yang didukungnya, 8.3–8.5). Setelah itu lanjutkan konfigurasi Fase 0 mengikuti `docs/prompt-fase-0-1.md`: `.env` PostgreSQL, Sanctum, CORS, format respons Bab 8, endpoint `GET /api/v1/health`, halaman placeholder frontend.
+Lalu jalankan Docker (langkah 3) dan buat kunci aplikasi + tabel awal lewat container:
+
+```
+docker compose exec backend php artisan key:generate
+docker compose exec backend php artisan migrate
+```
+
+Catatan: `docs/prompt-fase-0-1.md` tetap disimpan sebagai acuan isi Fase 0 dan prompt Fase 1.
 
 ## 3. Jalankan semua dengan Docker
 
@@ -52,9 +55,8 @@ File `docs/rancangan-database-api.pdf` belum ada di repo. Upload manual: buka fo
 
 ## 5. Urutan kerja
 
-1. Fase 0 selesai → cek: `docker compose exec backend php artisan test` (atau `php artisan about`) dan `docker compose exec frontend npm run build` tanpa error.
-2. Commit & push dari Codespace (panel Source Control).
-3. Baru lanjut **Fase 1** dengan prompt berikutnya di `docs/prompt-fase-0-1.md`.
+1. Cek Fase 0: `docker compose exec backend php artisan test` dan `docker compose exec frontend npm run build` harus tanpa error (keduanya sudah lolos uji sebelum kode ini di-commit).
+2. Lanjut **Fase 1** (migration 17 tabel, model, seeder, login Sanctum) dengan prompt di `docs/prompt-fase-0-1.md` — kerjakan di Codespace ini, commit & push dari panel Source Control.
 
 ## Catatan
 

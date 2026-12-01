@@ -51,6 +51,6 @@ Ringkasnya:
 
 ## Roadmap
 
-1. **Fase 0** — Fondasi monorepo, konfigurasi PostgreSQL, Sanctum, CORS, endpoint health, halaman placeholder.
+1. **Fase 0 — SELESAI (kode sudah di repo ini).** Fondasi monorepo Laravel 13 + Next.js, konfigurasi PostgreSQL, Sanctum terpasang, CORS, endpoint `GET /api/v1/health`, format respons Bab 8 (`app/Support/ApiResponse.php`), halaman placeholder `/login` `/admin` `/guru` `/wali-kelas`. Teruji: `php artisan test` 3 lolos, `npm run build` sukses.
 2. **Fase 1** — Migration 17 tabel, model & relasi, factory, seeder, login dengan konteks Tahun Ajaran + Semester.
 3. Fase berikutnya — data master admin, penilaian guru, pantau upload & cetak rapor wali kelas (mengikuti dokumen rancangan).
