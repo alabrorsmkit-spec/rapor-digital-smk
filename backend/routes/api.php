@@ -62,6 +62,26 @@ Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function
     Route::post('/guru-mapel-kelas/{gmk}/kirim', [\App\Http\Controllers\Api\V1\Guru\PenilaianController::class, 'kirim'])->name('guru.kirim');
 });
 
+// Wali Kelas — pantau, rekap, catatan, kehadiran, rapor (Bab 8), hanya
+// peran wali_kelas; kelas bukan walian dijawab 404 oleh WaliKelasController.
+Route::middleware(['auth:sanctum', 'role:wali_kelas'])->prefix('wali-kelas')->group(function () {
+    Route::get('/kelas-saya', [\App\Http\Controllers\Api\V1\WaliKelas\KelasSayaController::class, 'index'])->name('wali.kelas-saya');
+    Route::get('/kelas/{kelasId}/monitoring', [\App\Http\Controllers\Api\V1\WaliKelas\KelasSayaController::class, 'monitoring'])->name('wali.monitoring');
+    Route::post('/kelas/{kelasId}/pengingat/{gmkId}', [\App\Http\Controllers\Api\V1\WaliKelas\KelasSayaController::class, 'pengingat'])->name('wali.pengingat');
+
+    Route::get('/kelas/{kelasId}/rekap', [\App\Http\Controllers\Api\V1\WaliKelas\RekapController::class, 'index'])->name('wali.rekap');
+
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/catatan', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'catatanShow'])->name('wali.catatan.show');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/catatan', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'catatanUpdate'])->name('wali.catatan.update');
+    Route::get('/kelas/{kelasId}/kehadiran', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kehadiranIndex'])->name('wali.kehadiran.index');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/kehadiran', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kehadiranShow'])->name('wali.kehadiran.show');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/kehadiran', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kehadiranUpdate'])->name('wali.kehadiran.update');
+
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'preview'])->name('wali.rapor.preview');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdf'])->name('wali.rapor.pdf');
+    Route::get('/kelas/{kelasId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdfMassal'])->name('wali.rapor.pdf-massal');
+});
+
 // Admin — data master & pengaturan (Bab 8.2), hanya peran admin
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');

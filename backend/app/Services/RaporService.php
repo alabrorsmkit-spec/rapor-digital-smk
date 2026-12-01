@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CatatanWaliKelas;
+use App\Models\GuruMapelKelas;
+use App\Models\Kehadiran;
+use App\Models\Kelas;
+use App\Models\NilaiRapor;
+use App\Models\Siswa;
+use App\Support\Predikat;
+use Illuminate\Support\Collection;
+
+/**
+ * Perakitan data rapor satu siswa + status kunci cetak (Bab 6.3).
+ * Dipakai pratinjau JSON wali kelas dan cetak PDF agar isinya sama.
+ * Kunci cetak adalah TURUNAN status_kirim semua pengampu kelas —
+ * tidak ada kolom status cetak yang disimpan.
+ */
+class RaporService
+{
+    public function __construct(
+        private HitungNilaiRapor $hitung,
+        private MonitoringService $monitoring,
+    ) {}
+
+    /** @return Collection<int, GuruMapelKelas> pengampu kelas pada semester, urut nama mapel */
+    public function pengampuKelas(Kelas $kelas, string $semester): Collection
+    {
+        return GuruMapelKelas::with(['mapel', 'guru'])
+            ->where('kelas_id', $kelas->id)
+            ->where('semester', $semester)
+            ->get()
+            ->sortBy(fn (GuruMapelKelas $g) => $g->mapel->nama)
+            ->values();
+    }
+
+    /** @return array{terkunci: bool, mapel_belum_terkirim: array} */
+    public function statusCetak(Kelas $kelas, string $semester): array
+    {
+        $belum = [];
+
+        foreach ($this->pengampuKelas($kelas, $semester) as $gmk) {
+            if ($gmk->status_kirim !== 'terkirim') {
+                $status = $this->monitoring->statusPengampu($gmk);
+                $belum[] = [
+                    'guru_mapel_kelas_id' => $gmk->id,
+                    'mapel' => $gmk->mapel->nama,
+                    'guru' => $gmk->guru->nama,
+                    'label_status' => $status['label_status'],
+                ];
+            }
+        }
+
+        return [
+            'terkunci' => $belum !== [] || $this->pengampuKelas($kelas, $semester)->isEmpty(),
+            'mapel_belum_terkirim' => $belum,
+        ];
+    }
+
+    /** Data rapor lengkap satu siswa pada konteks kelas + semester. */
+    public function dataRapor(Kelas $kelas, Siswa $siswa, string $semester): array
+    {
+        $kelas->loadMissing(['jurusan', 'waliKelas', 'tahunAjaran']);
+
+        $nilai = $this->pengampuKelas($kelas, $semester)->map(function (GuruMapelKelas $gmk) use ($siswa) {
+            // Segarkan baris nilai_rapor siswa ini sebelum dibaca.
+            $rapor = $this->hitung->hitungUntukSiswa($gmk, $siswa);
+
+            return [
+                'mapel' => $gmk->mapel->nama,
+                'kode_mapel' => $gmk->mapel->kode,
+                'nilai_rapor' => $rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null,
+                'predikat' => Predikat::dariNilai($rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null),
+                'capaian' => $rapor->capaian_plain,
+                'status' => $rapor->status,
+            ];
+        })->values();
+
+        $kehadiran = Kehadiran::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->where('semester', $semester)
+            ->first();
+
+        $catatan = CatatanWaliKelas::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->where('semester', $semester)
+            ->first();
+
+        return [
+            'sekolah' => 'SMK IT AL-ABROR',
+            'siswa' => [
+                'id' => $siswa->id,
+                'nis' => $siswa->nis,
+                'nisn' => $siswa->nisn,
+                'nama' => $siswa->nama,
+                'jenis_kelamin' => $siswa->jenis_kelamin,
+            ],
+            'kelas' => [
+                'id' => $kelas->id,
+                'nama' => $kelas->nama,
+                'jurusan' => $kelas->jurusan->nama,
+                'wali_kelas' => $kelas->waliKelas?->nama,
+            ],
+            'tahun_ajaran' => $kelas->tahunAjaran->nama,
+            'semester' => $semester,
+            'semester_label' => $semester === 'ganjil' ? 'Ganjil' : 'Genap',
+            'nilai' => $nilai,
+            'kehadiran' => [
+                'sakit' => $kehadiran?->sakit ?? 0,
+                'izin' => $kehadiran?->izin ?? 0,
+                'alpa' => $kehadiran?->alpa ?? 0,
+            ],
+            'catatan_wali_kelas' => $catatan?->catatan_plain,
+            'status_cetak' => $this->statusCetak($kelas, $semester),
+        ];
+    }
+}
