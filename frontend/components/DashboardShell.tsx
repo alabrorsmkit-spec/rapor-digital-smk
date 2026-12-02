@@ -8,11 +8,115 @@ import { api, clearSession, getSession, hrefPeran, LABEL_PERAN } from "@/lib/api
 export interface MenuItem {
   label: string;
   href?: string;
-  children?: { label: string; href: string; badge?: string }[];
+  /** Nama ikon SVG (lihat IKON) yang tampil di kiri label menu. */
+  ikon?: string;
+  /** Judul seksi (bukan tautan): pengelompok menu, mis. "Data Master". */
+  seksi?: boolean;
+  children?: { label: string; href: string; badge?: string; ikon?: string }[];
+}
+
+/** Ikon garis 24x24 (gaya Lucide) untuk menu sidebar — Pola A. */
+const IKON: Record<string, ReactNode> = {
+  beranda: (
+    <>
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </>
+  ),
+  grafik: (
+    <>
+      <path d="M3 3v18h18" />
+      <path d="M18 17V9" />
+      <path d="M13 17V5" />
+      <path d="M8 17v-3" />
+    </>
+  ),
+  kalender: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4" />
+      <path d="M8 2v4" />
+      <path d="M3 10h18" />
+    </>
+  ),
+  lapisan: (
+    <>
+      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+      <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+      <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+    </>
+  ),
+  buku: (
+    <>
+      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+    </>
+  ),
+  tas: (
+    <>
+      <rect x="2" y="7" width="20" height="14" rx="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </>
+  ),
+  orang: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+  kotak: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+    </>
+  ),
+  tautan: (
+    <>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </>
+  ),
+  berkas: (
+    <>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+    </>
+  ),
+  gerigi: (
+    <>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+};
+
+function Ikon({ nama, className }: { nama?: string; className?: string }) {
+  if (!nama || !IKON[nama]) return null;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className ?? "h-[18px] w-[18px] shrink-0"}
+      aria-hidden="true"
+    >
+      {IKON[nama]}
+    </svg>
+  );
 }
 
 /**
- * Kerangka dashboard mengikuti mockup: sidebar hijau + topbar.
+ * Kerangka dashboard: sidebar terang + topbar, menu dapat dikelompokkan per seksi.
  * Menu dinamis per peran (admin statis; guru dari kelas-anda —
  * mapel dulu lalu dropdown kelas; wali kelas dari kelas-saya),
  * plus pemilih peran untuk akun multi-peran.
@@ -51,7 +155,7 @@ export default function DashboardShell({
   const aktif = (href?: string) => href !== undefined && pathname === href;
 
   return (
-    <div className="flex min-h-screen bg-[#f2f7fc] text-slate-800">
+    <div className="flex min-h-screen bg-[#eef0fa] text-slate-800">
       <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200/80 bg-white text-slate-600 md:flex">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-sm shadow-indigo-600/40">R</span>
@@ -62,13 +166,23 @@ export default function DashboardShell({
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {menu.map((item, i) =>
-            item.children ? (
+            item.seksi ? (
+              <div
+                key={i}
+                className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 first:pt-1"
+              >
+                {item.label}
+              </div>
+            ) : item.children ? (
               <div key={i}>
                 <button
                   onClick={() => setGrupBuka((g) => ({ ...g, [item.label]: !(g[item.label] ?? true) }))}
                   className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
                 >
-                  <span className="truncate">{item.label}</span>
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Ikon nama={item.ikon} className="h-[18px] w-[18px] shrink-0 text-slate-400" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
                   <span className="text-xs">{(grupBuka[item.label] ?? true) ? "▾" : "▸"}</span>
                 </button>
                 {(grupBuka[item.label] ?? true) &&
@@ -80,7 +194,10 @@ export default function DashboardShell({
                         aktif(c.href) ? "bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/25" : ""
                       }`}
                     >
-                      <span className="truncate">{c.label}</span>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Ikon nama={c.ikon} className={`h-4 w-4 shrink-0 ${aktif(c.href) ? "text-white" : "text-slate-400"}`} />
+                        <span className="truncate">{c.label}</span>
+                      </span>
                       {c.badge && <span className="ml-2 shrink-0 text-xs">{c.badge}</span>}
                     </Link>
                   ))}
@@ -89,11 +206,12 @@ export default function DashboardShell({
               <Link
                 key={i}
                 href={item.href ?? "#"}
-                className={`block rounded-xl px-3 py-2 text-sm transition hover:bg-indigo-50 hover:text-indigo-700 ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition hover:bg-indigo-50 hover:text-indigo-700 ${
                   aktif(item.href) ? "bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/25" : ""
                 }`}
               >
-                {item.label}
+                <Ikon nama={item.ikon} className={`h-[18px] w-[18px] shrink-0 ${aktif(item.href) ? "text-white" : "text-slate-400"}`} />
+                <span className="truncate">{item.label}</span>
               </Link>
             )
           )}
@@ -137,7 +255,13 @@ export default function DashboardShell({
             ditampilkan sebagai deretan tautan yang dapat digeser. */}
         <nav className="flex gap-1.5 overflow-x-auto border-b border-slate-200/70 bg-white px-3 py-2 text-slate-600 md:hidden">
           {menu.flatMap((item, i) =>
-            item.children
+            item.seksi
+              ? [
+                  <span key={`s-${i}`} className="shrink-0 px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
+                    {item.label}
+                  </span>,
+                ]
+              : item.children
               ? [
                   <span key={`g-${i}`} className="shrink-0 px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
                     {item.label}
@@ -146,8 +270,9 @@ export default function DashboardShell({
                     <Link
                       key={c.href + c.label}
                       href={c.href}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
+                      className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                     >
+                      <Ikon nama={c.ikon} className="h-4 w-4 shrink-0" />
                       {c.label}
                     </Link>
                   )),
@@ -156,8 +281,9 @@ export default function DashboardShell({
                   <Link
                     key={i}
                     href={item.href ?? "#"}
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                   >
+                    <Ikon nama={item.ikon} className="h-4 w-4 shrink-0" />
                     {item.label}
                   </Link>,
                 ]

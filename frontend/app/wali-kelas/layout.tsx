@@ -20,10 +20,12 @@ export default function WaliKelasLayout({ children }: { children: ReactNode }) {
   const { data } = useLoad<KelasSaya[]>(() => api.get("/wali-kelas/kelas-saya"));
 
   const menu: MenuItem[] = [
-    { label: "Beranda", href: "/wali-kelas" },
+    { label: "Beranda", href: "/wali-kelas", ikon: "beranda" },
+    ...((data ?? []).length > 0 ? [{ label: "Kelas Saya", seksi: true }] : []),
     ...(data ?? []).map((k) => ({
       label: k.nama,
       href: `/wali-kelas/kelas/${k.kelas_id}`,
+      ikon: "kotak",
     })),
   ];
 

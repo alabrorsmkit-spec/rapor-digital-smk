@@ -22,13 +22,16 @@ export default function GuruLayout({ children }: { children: ReactNode }) {
   const { data } = useLoad<KelompokMapel[]>(() => api.get("/guru/kelas-anda"));
 
   const menu: MenuItem[] = [
-    { label: "Beranda", href: "/guru" },
+    { label: "Beranda", href: "/guru", ikon: "beranda" },
+    ...((data ?? []).length > 0 ? [{ label: "Mata Pelajaran", seksi: true }] : []),
     ...(data ?? []).map((k) => ({
       label: k.mapel.nama,
+      ikon: "buku",
       children: k.kelas_list.map((c) => ({
         label: c.kelas,
         href: `/guru/pengampu/${c.gmk_id}`,
         badge: BADGE[c.status_nilai] ?? "",
+        ikon: "kotak",
       })),
     })),
   ];
