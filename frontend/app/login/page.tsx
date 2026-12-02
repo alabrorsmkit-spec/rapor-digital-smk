@@ -82,15 +82,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-100">
-      <div className="hidden w-1/2 flex-col justify-center bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 px-12 text-white lg:flex">
-        <p className="text-sm font-semibold uppercase tracking-widest text-emerald-200">
+    <div className="flex min-h-screen bg-gradient-to-br from-sky-100 via-[#eef6fd] to-white">
+      <div className="hidden w-1/2 flex-col justify-center bg-gradient-to-br from-sky-600 via-blue-700 to-blue-900 px-12 text-white lg:flex">
+        <p className="text-sm font-semibold uppercase tracking-widest text-sky-200">
           SMK IT AL-ABROR
         </p>
         <h1 className="mt-3 text-4xl font-bold leading-tight">
           Sistem Rapor Digital SMK yang Modern
         </h1>
-        <p className="mt-3 max-w-md text-emerald-100">
+        <p className="mt-3 max-w-md text-sky-100">
           Satu sistem untuk admin, guru, dan wali kelas — dari pengisian nilai
           sampai rapor siap cetak.
         </p>
@@ -102,7 +102,7 @@ export default function LoginPage() {
               </span>
               <span>
                 <span className="block font-semibold">{f.judul}</span>
-                <span className="text-sm text-emerald-100">{f.isi}</span>
+                <span className="text-sm text-sky-100">{f.isi}</span>
               </span>
             </li>
           ))}
@@ -110,7 +110,7 @@ export default function LoginPage() {
       </div>
 
       <div className="flex flex-1 items-center justify-center px-5 py-10">
-        <form className="w-full max-w-md rounded-2xl bg-white p-7 shadow" onSubmit={masuk}>
+        <form className="w-full max-w-md rounded-[1.75rem] bg-white p-8 shadow-xl shadow-sky-900/5 ring-1 ring-slate-900/5" onSubmit={masuk}>
           <h2 className="text-2xl font-bold text-slate-900">Masuk</h2>
           <p className="mt-1 text-sm text-slate-500">
             Rapor Digital SMK — SMK IT AL-ABROR
@@ -123,7 +123,7 @@ export default function LoginPage() {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
               placeholder="Masukkan username atau NUPTK"
             />
           </label>
@@ -137,13 +137,13 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-20 text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 pr-20 text-slate-900 outline-none transition focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
                 placeholder="Masukkan password"
               />
               <button
                 type="button"
                 onClick={() => setLihatPassword((v) => !v)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-medium text-sky-700 hover:bg-sky-50"
               >
                 {lihatPassword ? "Sembunyikan" : "Lihat"}
               </button>
@@ -157,7 +157,7 @@ export default function LoginPage() {
                 required
                 value={taId}
                 onChange={(e) => setTaId(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-sky-500"
               >
                 {daftarTa.length === 0 && <option value="">Memuat…</option>}
                 {daftarTa.map((t) => (
@@ -172,7 +172,7 @@ export default function LoginPage() {
               <select
                 value={semester}
                 onChange={(e) => setSemester(e.target.value as "ganjil" | "genap")}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-emerald-600"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-sky-500"
               >
                 <option value="ganjil">Ganjil</option>
                 <option value="genap">Genap</option>
@@ -183,13 +183,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={sibuk || taId === ""}
-            className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            className="mt-6 w-full rounded-xl bg-sky-600 px-4 py-3 font-semibold text-white shadow-sm shadow-sky-600/30 transition hover:bg-sky-700 disabled:opacity-50"
           >
             {sibuk ? "Memeriksa…" : "Login"}
           </button>
 
           {gagal && (
-            <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{gagal}</p>
+            <p className="mt-4 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700 ring-1 ring-inset ring-red-600/10">{gagal}</p>
           )}
 
           <p className="mt-4 text-center text-sm text-slate-500">

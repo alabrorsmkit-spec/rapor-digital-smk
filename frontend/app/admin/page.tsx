@@ -20,23 +20,26 @@ export default function AdminBeranda() {
   if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
 
   const kartu = [
-    { label: "Guru", nilai: data.jumlah_guru },
-    { label: "Siswa", nilai: data.jumlah_siswa },
-    { label: "Kelas", nilai: data.jumlah_kelas },
-    { label: "Mata Pelajaran", nilai: data.jumlah_mapel },
+    { label: "Guru", nilai: data.jumlah_guru, tile: "bg-sky-100 text-sky-700", huruf: "G" },
+    { label: "Siswa", nilai: data.jumlah_siswa, tile: "bg-emerald-100 text-emerald-700", huruf: "S" },
+    { label: "Kelas", nilai: data.jumlah_kelas, tile: "bg-amber-100 text-amber-700", huruf: "K" },
+    { label: "Mata Pelajaran", nilai: data.jumlah_mapel, tile: "bg-violet-100 text-violet-700", huruf: "M" },
   ];
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kartu.map((k) => (
-          <div key={k.label} className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-slate-500">{k.label}</p>
-            <p className="mt-1 text-3xl font-bold">{k.nilai}</p>
+          <div key={k.label} className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-bold ${k.tile}`}>{k.huruf}</span>
+            <span>
+              <span className="block text-sm text-slate-500">{k.label}</span>
+              <span className="block text-3xl font-bold text-slate-800">{k.nilai}</span>
+            </span>
           </div>
         ))}
       </div>
-      <div className="rounded-2xl bg-white p-5 shadow-sm">
+      <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Pengiriman Nilai Semester Ini</h2>
           <Chip
@@ -46,7 +49,7 @@ export default function AdminBeranda() {
         </div>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-emerald-600"
+            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500"
             style={{ width: `${data.pengampu.persen_terkirim}%` }}
           />
         </div>

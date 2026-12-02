@@ -117,7 +117,7 @@ export default function CrudPage({
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               placeholder="Cari…"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500"
             />
             <button type="submit" className={btnNetral}>
               Cari
@@ -139,7 +139,7 @@ export default function CrudPage({
       ) : error ? (
         <ErrorBox pesan={error} cobaLagi={() => void reload()} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">

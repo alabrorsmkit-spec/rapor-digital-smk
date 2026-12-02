@@ -24,7 +24,7 @@ export default function KelasWaliPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`rounded-xl px-3 py-1.5 text-sm font-medium ${
-              tab === t ? "bg-emerald-700 text-white" : "text-slate-600 hover:bg-slate-100"
+              tab === t ? "bg-sky-600 text-white" : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             {t}
@@ -351,7 +351,7 @@ function ModalSiswa({
                 min={0}
                 value={nilai}
                 onChange={(e) => set(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-600"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500"
               />
             </label>
           ))}

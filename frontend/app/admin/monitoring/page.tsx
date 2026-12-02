@@ -93,7 +93,7 @@ export default function MonitoringPage() {
                         {b.siswa_belum_lengkap.length > 0 && (
                           <button
                             onClick={() => setTerbuka(terbuka === b.guru_mapel_kelas_id ? null : b.guru_mapel_kelas_id)}
-                            className="text-emerald-700 hover:underline"
+                            className="font-medium text-sky-700 hover:text-sky-900 hover:underline"
                           >
                             {terbuka === b.guru_mapel_kelas_id ? "Tutup" : "Lihat yang belum"}
                           </button>

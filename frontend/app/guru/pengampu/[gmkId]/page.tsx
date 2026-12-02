@@ -72,7 +72,7 @@ export default function PengampuPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`rounded-xl px-3 py-1.5 text-sm font-medium ${
-              tab === t ? "bg-emerald-700 text-white" : "text-slate-600 hover:bg-slate-100"
+              tab === t ? "bg-sky-600 text-white" : "text-slate-600 hover:bg-slate-100"
             }`}
           >
             {t}
@@ -495,7 +495,7 @@ function TabNilai({ gmkId, terkirim, jenis }: { gmkId: number; terkirim: boolean
                         value={isian[s.siswa_id] ?? ""}
                         disabled={terkirim}
                         onChange={(e) => setIsian((v) => ({ ...v, [s.siswa_id]: e.target.value }))}
-                        className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-sm outline-none focus:border-emerald-600 disabled:bg-slate-50"
+                        className="w-28 rounded-lg border border-slate-300 px-2 py-1.5 text-sm outline-none focus:border-sky-500 disabled:bg-slate-50"
                         placeholder="—"
                       />
                     </td>

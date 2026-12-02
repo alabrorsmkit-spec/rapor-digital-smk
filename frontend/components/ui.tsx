@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 
 export function Loading({ teks = "Memuat…" }: { teks?: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-5 text-sm text-slate-600 shadow-sm">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
+    <div className="flex items-center gap-3 rounded-2xl bg-white p-5 text-sm text-slate-600 shadow-sm ring-1 ring-slate-900/5">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-sky-600 border-t-transparent" />
       {teks}
     </div>
   );
@@ -17,7 +17,7 @@ export function ErrorBox({ pesan, cobaLagi }: { pesan: string; cobaLagi?: () => 
       <p className="font-semibold">Terjadi kesalahan</p>
       <p className="mt-1">{pesan}</p>
       {cobaLagi && (
-        <button onClick={cobaLagi} className="mt-3 rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700">
+        <button onClick={cobaLagi} className="mt-3 rounded-xl bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700">
           Coba lagi
         </button>
       )}
@@ -29,7 +29,7 @@ export function PesanBox({ pesan }: { pesan: { jenis: "sukses" | "gagal"; teks: 
   if (!pesan) return null;
   return (
     <p
-      className={`rounded-lg px-3 py-2 text-sm ${
+      className={`rounded-xl px-3 py-2.5 text-sm ring-1 ring-inset ring-slate-900/5 ${
         pesan.jenis === "sukses" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
       }`}
     >
@@ -50,9 +50,9 @@ export function Modal({
   lebar?: string;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4" onClick={onTutup}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 backdrop-blur-[2px]" onClick={onTutup}>
       <div
-        className={`w-full ${lebar} rounded-2xl bg-white p-6 shadow-xl`}
+        className={`w-full ${lebar} rounded-3xl bg-white p-6 shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -68,7 +68,7 @@ export function Modal({
 }
 
 export const inputCls =
-  "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+  "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100";
 
 export function Field({
   label,
@@ -86,15 +86,15 @@ export function Field({
 }
 
 export const btnPrimer =
-  "rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50";
+  "rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-sky-600/30 transition hover:bg-sky-700 disabled:opacity-50";
 export const btnBiru =
-  "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+  "rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50";
 export const btnNetral =
-  "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50";
+  "rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-50";
 export const btnKecil =
-  "rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50";
+  "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700 disabled:opacity-50";
 export const btnBahaya =
-  "rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50";
+  "rounded-xl border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50";
 
 export function Chip({ teks, warna }: { teks: string; warna: "abu" | "kuning" | "hijau" | "biru" | "merah" }) {
   const cls = {
