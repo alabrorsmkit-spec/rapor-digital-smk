@@ -8,8 +8,9 @@ use Illuminate\Database\QueryException;
 /**
  * Pengaturan aplikasi (key-value) yang dapat diubah admin dari
  * halaman Pengaturan: identitas sekolah untuk lembar rapor,
- * kepala sekolah & tanda tangan, interval predikat, dan batas
- * ketercapaian bawaan. Nilai bawaan berlaku bila baris belum ada.
+ * dan kepala sekolah & tanda tangan rapor. Ambang predikat dan
+ * batas ketercapaian diatur guru per pengampu/TP, bukan di sini.
+ * Nilai bawaan berlaku bila baris belum ada.
  */
 class Pengaturan extends Model
 {
@@ -23,19 +24,10 @@ class Pengaturan extends Model
         'nip_kepala_sekolah' => '',
         'tempat_rapor' => '',
         'tanggal_rapor' => '',
-        'predikat_sangat_baik' => '90',
-        'predikat_baik' => '80',
-        'predikat_cukup' => '70',
-        'batas_ketercapaian_bawaan' => '75',
     ];
 
     /** Kunci bernilai angka (dikembalikan sebagai number di API). */
-    public const ANGKA = [
-        'predikat_sangat_baik',
-        'predikat_baik',
-        'predikat_cukup',
-        'batas_ketercapaian_bawaan',
-    ];
+    public const ANGKA = [];
 
     public static function ambil(string $kunci, mixed $bawaan = null): ?string
     {

@@ -12,10 +12,6 @@ interface Pengaturan {
   nip_kepala_sekolah: string;
   tempat_rapor: string;
   tanggal_rapor: string;
-  predikat_sangat_baik: number;
-  predikat_baik: number;
-  predikat_cukup: number;
-  batas_ketercapaian_bawaan: number;
 }
 
 const KARTU = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5";
@@ -34,10 +30,6 @@ export default function PengaturanPage() {
         nip_kepala_sekolah: data.nip_kepala_sekolah ?? "",
         tempat_rapor: data.tempat_rapor ?? "",
         tanggal_rapor: data.tanggal_rapor ?? "",
-        predikat_sangat_baik: String(data.predikat_sangat_baik),
-        predikat_baik: String(data.predikat_baik),
-        predikat_cukup: String(data.predikat_cukup),
-        batas_ketercapaian_bawaan: String(data.batas_ketercapaian_bawaan),
       });
     }
   }, [data]);
@@ -50,7 +42,6 @@ export default function PengaturanPage() {
 
   async function simpan(e: React.FormEvent) {
     e.preventDefault();
-    const angka = (k: string) => Number(String(form[k]).replace(",", "."));
     const payload = {
       nama_sekolah: form.nama_sekolah.trim(),
       alamat_sekolah: form.alamat_sekolah.trim() || null,
@@ -58,10 +49,6 @@ export default function PengaturanPage() {
       nip_kepala_sekolah: form.nip_kepala_sekolah.trim() || null,
       tempat_rapor: form.tempat_rapor.trim() || null,
       tanggal_rapor: form.tanggal_rapor || null,
-      predikat_sangat_baik: angka("predikat_sangat_baik"),
-      predikat_baik: angka("predikat_baik"),
-      predikat_cukup: angka("predikat_cukup"),
-      batas_ketercapaian_bawaan: angka("batas_ketercapaian_bawaan"),
     };
     const hasil = await aksi.jalankan(() => api.put("/admin/pengaturan", payload), "Pengaturan disimpan.");
     if (hasil) void reload();
@@ -123,33 +110,6 @@ export default function PengaturanPage() {
             <input type="date" value={form.tanggal_rapor ?? ""} onChange={ubah("tanggal_rapor")} className={inputCls} />
           </Field>
         </div>
-      </div>
-
-      <div className={KARTU}>
-        <h2 className="font-semibold text-slate-800">Predikat &amp; Ketercapaian</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Nilai rapor di atau di atas batas menjadi predikatnya. Urutan wajib menurun: Sangat Baik &gt; Baik &gt;
-          Cukup; di bawah Cukup menjadi “Perlu Bimbingan”. Perubahan predikat berlaku untuk tampilan dan cetak
-          rapor berikutnya.
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Sangat Baik — nilai minimal">
-            <input required type="number" min={0} max={100} step="0.01" value={form.predikat_sangat_baik ?? ""} onChange={ubah("predikat_sangat_baik")} className={inputCls} />
-          </Field>
-          <Field label="Baik — nilai minimal">
-            <input required type="number" min={0} max={100} step="0.01" value={form.predikat_baik ?? ""} onChange={ubah("predikat_baik")} className={inputCls} />
-          </Field>
-          <Field label="Cukup — nilai minimal">
-            <input required type="number" min={0} max={100} step="0.01" value={form.predikat_cukup ?? ""} onChange={ubah("predikat_cukup")} className={inputCls} />
-          </Field>
-          <Field label="Batas ketercapaian bawaan (TP baru)">
-            <input required type="number" min={0} max={100} step="0.01" value={form.batas_ketercapaian_bawaan ?? ""} onChange={ubah("batas_ketercapaian_bawaan")} className={inputCls} />
-          </Field>
-        </div>
-        <p className="mt-3 text-xs text-slate-400">
-          Batas ketercapaian bawaan hanya berlaku untuk Tujuan Pembelajaran yang dibuat sesudahnya; TP yang sudah
-          ada mempertahankan batasnya masing-masing.
-        </p>
       </div>
 
       <div className="flex items-center gap-3">

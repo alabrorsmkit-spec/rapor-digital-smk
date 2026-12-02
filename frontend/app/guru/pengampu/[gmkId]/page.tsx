@@ -162,6 +162,7 @@ function TabBobot({ gmkId, terkirim }: { gmkId: number; terkirim: boolean }) {
   }
 
   return (
+    <div className="space-y-4">
     <div className="max-w-xl space-y-3 rounded-2xl bg-white p-5 shadow-sm">
       <p className="text-sm text-slate-600">
         Bobot disimpan mentah (mis. 1 dan 1 untuk 50:50, atau 2 dan 1). Persentase hanya tampilan turunan.
@@ -185,6 +186,76 @@ function TabBobot({ gmkId, terkirim }: { gmkId: number; terkirim: boolean }) {
         </button>
       )}
       {terkirim && <p className="text-sm text-amber-700">Nilai sudah dikirim — bobot terkunci. Hubungi admin untuk membuka.</p>}
+    </div>
+    <KartuPredikat gmkId={gmkId} terkirim={terkirim} />
+    </div>
+  );
+}
+
+interface PredikatAmbang {
+  predikat_sangat_baik: number;
+  predikat_baik: number;
+  predikat_cukup: number;
+  status_kirim: string;
+}
+
+function KartuPredikat({ gmkId, terkirim }: { gmkId: number; terkirim: boolean }) {
+  const { data, error, loading, reload } = useLoad<PredikatAmbang>(() => api.get(`/guru/guru-mapel-kelas/${gmkId}/predikat`), [gmkId]);
+  const [sb, setSb] = useState("");
+  const [bk, setBk] = useState("");
+  const [ck, setCk] = useState("");
+  const aksi = useAksi();
+
+  useEffect(() => {
+    if (data) {
+      setSb(String(data.predikat_sangat_baik));
+      setBk(String(data.predikat_baik));
+      setCk(String(data.predikat_cukup));
+    }
+  }, [data]);
+
+  if (loading) return <Loading />;
+  if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
+
+  async function simpan() {
+    const hasil = await aksi.jalankan(
+      () =>
+        api.put(`/guru/guru-mapel-kelas/${gmkId}/predikat`, {
+          predikat_sangat_baik: Number(sb),
+          predikat_baik: Number(bk),
+          predikat_cukup: Number(ck),
+        }),
+      "Ambang predikat disimpan."
+    );
+    if (hasil !== null) void reload();
+  }
+
+  return (
+    <div className="max-w-xl space-y-3 rounded-2xl bg-white p-5 shadow-sm">
+      <h3 className="font-semibold text-slate-800">Predikat Nilai Rapor</h3>
+      <p className="text-sm text-slate-600">
+        Ambang predikat untuk mapel dan kelas ini — diatur oleh guru, berlaku pada rapor siswa. Nilai di atau di
+        atas batas menjadi predikatnya; urutan wajib menurun dan di bawah Cukup menjadi “Perlu Bimbingan”. Batas
+        ketercapaian tiap TP diatur saat membuat TP pada tab TP / Lingkup Materi.
+      </p>
+      <div className="grid grid-cols-3 gap-3">
+        <Field label="Sangat Baik ≥">
+          <input type="number" min={0} max={100} step="0.01" value={sb} onChange={(e) => setSb(e.target.value)} disabled={terkirim} className={inputCls} />
+        </Field>
+        <Field label="Baik ≥">
+          <input type="number" min={0} max={100} step="0.01" value={bk} onChange={(e) => setBk(e.target.value)} disabled={terkirim} className={inputCls} />
+        </Field>
+        <Field label="Cukup ≥">
+          <input type="number" min={0} max={100} step="0.01" value={ck} onChange={(e) => setCk(e.target.value)} disabled={terkirim} className={inputCls} />
+        </Field>
+      </div>
+      <PesanBox pesan={aksi.pesan} />
+      {!terkirim && (
+        <button onClick={() => void simpan()} disabled={aksi.sibuk} className={btnPrimer}>
+          {aksi.sibuk ? "Menyimpan…" : "Simpan Predikat"}
+        </button>
+      )}
+      {terkirim && <p className="text-sm text-amber-700">Nilai sudah dikirim — predikat terkunci. Hubungi admin untuk membuka.</p>}
     </div>
   );
 }

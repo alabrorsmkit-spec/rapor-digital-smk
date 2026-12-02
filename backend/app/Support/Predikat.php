@@ -2,23 +2,26 @@
 
 namespace App\Support;
 
-use App\Models\Pengaturan;
-
 /**
- * Predikat nilai rapor (Bab 5.3). Interval dibaca dari Pengaturan (halaman admin);
- * nilai bawaan 90/80/70 adalah usulan rancangan.
+ * Predikat nilai rapor. Ambang batas diatur oleh guru per
+ * pengampu (lihat GuruMapelKelas::ambangPredikat); bila tidak
+ * diberikan, dipakai bawaan Sangat Baik 90 / Baik 80 / Cukup 70,
+ * di bawahnya "Perlu Bimbingan".
  */
 class Predikat
 {
-    public static function dariNilai(?float $nilai): ?string
+    /**
+     * @param  array{sangat_baik: float, baik: float, cukup: float}|null  $ambang
+     */
+    public static function dariNilai(?float $nilai, ?array $ambang = null): ?string
     {
         if ($nilai === null) {
             return null;
         }
 
-        $sangatBaik = (float) Pengaturan::ambil('predikat_sangat_baik', 90);
-        $baik = (float) Pengaturan::ambil('predikat_baik', 80);
-        $cukup = (float) Pengaturan::ambil('predikat_cukup', 70);
+        $sangatBaik = $ambang['sangat_baik'] ?? 90;
+        $baik = $ambang['baik'] ?? 80;
+        $cukup = $ambang['cukup'] ?? 70;
 
         return match (true) {
             $nilai >= $sangatBaik => 'Sangat Baik',

@@ -46,6 +46,8 @@ Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function
 
     Route::get('/guru-mapel-kelas/{gmk}/bobot', [\App\Http\Controllers\Api\V1\Guru\BobotController::class, 'show'])->name('guru.bobot.show');
     Route::put('/guru-mapel-kelas/{gmk}/bobot', [\App\Http\Controllers\Api\V1\Guru\BobotController::class, 'update'])->name('guru.bobot.update');
+    Route::get('/guru-mapel-kelas/{gmk}/predikat', [\App\Http\Controllers\Api\V1\Guru\PredikatController::class, 'show'])->name('guru.predikat.show');
+    Route::put('/guru-mapel-kelas/{gmk}/predikat', [\App\Http\Controllers\Api\V1\Guru\PredikatController::class, 'update'])->name('guru.predikat.update');
 
     Route::get('/guru-mapel-kelas/{gmk}/tp', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'index'])->name('guru.tp.index');
     Route::post('/guru-mapel-kelas/{gmk}/tp', [\App\Http\Controllers\Api\V1\Guru\TpController::class, 'store'])->name('guru.tp.store');

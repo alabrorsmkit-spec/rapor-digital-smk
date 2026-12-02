@@ -11,11 +11,26 @@ class GuruMapelKelas extends Model
     
     protected $table = 'guru_mapel_kelas';
 
-    protected $fillable = ['guru_id', 'mapel_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'jam_per_minggu', 'bobot_sumatif', 'bobot_sas', 'status_kirim', 'dikirim_pada', 'dikirim_oleh'];
+    protected $fillable = ['guru_id', 'mapel_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'jam_per_minggu', 'bobot_sumatif', 'bobot_sas', 'status_kirim', 'dikirim_pada', 'dikirim_oleh', 'predikat_sangat_baik', 'predikat_baik', 'predikat_cukup'];
 
     protected function casts(): array
     {
-        return ['dikirim_pada' => 'datetime'];
+        return ['dikirim_pada' => 'datetime', 'predikat_sangat_baik' => 'decimal:2', 'predikat_baik' => 'decimal:2', 'predikat_cukup' => 'decimal:2'];
+    }
+
+    /**
+     * Ambang predikat efektif pengampu ini: nilai tersimpan,
+     * atau bawaan 90/80/70 bila guru belum mengaturnya.
+     *
+     * @return array{sangat_baik: float, baik: float, cukup: float}
+     */
+    public function ambangPredikat(): array
+    {
+        return [
+            'sangat_baik' => $this->predikat_sangat_baik !== null ? (float) $this->predikat_sangat_baik : 90.0,
+            'baik' => $this->predikat_baik !== null ? (float) $this->predikat_baik : 80.0,
+            'cukup' => $this->predikat_cukup !== null ? (float) $this->predikat_cukup : 70.0,
+        ];
     }
 
     public function guru(): BelongsTo

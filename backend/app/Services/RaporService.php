@@ -72,7 +72,7 @@ class RaporService
                 'mapel' => $gmk->mapel->nama,
                 'kode_mapel' => $gmk->mapel->kode,
                 'nilai_rapor' => $rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null,
-                'predikat' => Predikat::dariNilai($rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null),
+                'predikat' => Predikat::dariNilai($rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null, $gmk->ambangPredikat()),
                 'capaian' => $rapor->capaian_plain,
                 'status' => $rapor->status,
             ];

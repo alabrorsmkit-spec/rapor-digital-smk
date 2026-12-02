@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1\Guru;
 
-use App\Models\Pengaturan;
 use App\Models\TpLingkupMateri;
 use App\Services\HitungNilaiRapor;
 use App\Support\ApiResponse;
@@ -53,7 +52,7 @@ class TpController extends GuruController
             'urutan' => $data['urutan'],
             'ringkasan_html' => $html,
             'ringkasan_plain' => SanitasiHtml::kePlain($html),
-            'batas_ketercapaian' => $data['batas_ketercapaian'] ?? (float) Pengaturan::ambil('batas_ketercapaian_bawaan', 75),
+            'batas_ketercapaian' => $data['batas_ketercapaian'] ?? 75,
         ]);
 
         $hitung->hitungSemua($pengampu);
