@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CatatanWaliKelas;
+use App\Models\Pengaturan;
 use App\Models\GuruMapelKelas;
 use App\Models\Kehadiran;
 use App\Models\Kelas;
@@ -90,7 +91,11 @@ class RaporService
             ->first();
 
         return [
-            'sekolah' => 'SMK IT AL-ABROR',
+            'sekolah' => Pengaturan::ambil('nama_sekolah'),
+            'alamat_sekolah' => Pengaturan::ambil('alamat_sekolah'),
+            'kepala_sekolah' => Pengaturan::ambil('kepala_sekolah') ?: null,
+            'nip_kepala_sekolah' => Pengaturan::ambil('nip_kepala_sekolah') ?: null,
+            'tempat_tanggal' => $this->tempatTanggal(),
             'siswa' => [
                 'id' => $siswa->id,
                 'nis' => $siswa->nis,
@@ -116,5 +121,14 @@ class RaporService
             'catatan_wali_kelas' => $catatan?->catatan_plain,
             'status_cetak' => $this->statusCetak($kelas, $semester),
         ];
+    }
+    /** "Tempat, Tanggal" untuk blok tanda tangan rapor, dari Pengaturan. */
+    private function tempatTanggal(): ?string
+    {
+        $tempat = Pengaturan::ambil('tempat_rapor');
+        $tanggal = Pengaturan::ambil('tanggal_rapor');
+        $teksTanggal = $tanggal ? \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('d F Y') : null;
+
+        return collect([$tempat ?: null, $teksTanggal])->filter()->implode(', ') ?: null;
     }
 }

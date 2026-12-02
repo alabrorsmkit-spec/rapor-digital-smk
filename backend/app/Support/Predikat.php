@@ -2,10 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\Pengaturan;
+
 /**
- * Predikat nilai rapor (Bab 5.3). Interval ini USULAN rancangan dan
- * masih menunggu ketetapan resmi sekolah — ubah di satu tempat ini
- * bila sekolah menetapkan interval lain.
+ * Predikat nilai rapor (Bab 5.3). Interval dibaca dari Pengaturan (halaman admin);
+ * nilai bawaan 90/80/70 adalah usulan rancangan.
  */
 class Predikat
 {
@@ -15,10 +16,14 @@ class Predikat
             return null;
         }
 
+        $sangatBaik = (float) Pengaturan::ambil('predikat_sangat_baik', 90);
+        $baik = (float) Pengaturan::ambil('predikat_baik', 80);
+        $cukup = (float) Pengaturan::ambil('predikat_cukup', 70);
+
         return match (true) {
-            $nilai >= 90 => 'Sangat Baik',
-            $nilai >= 80 => 'Baik',
-            $nilai >= 70 => 'Cukup',
+            $nilai >= $sangatBaik => 'Sangat Baik',
+            $nilai >= $baik => 'Baik',
+            $nilai >= $cukup => 'Cukup',
             default => 'Perlu Bimbingan',
         };
     }

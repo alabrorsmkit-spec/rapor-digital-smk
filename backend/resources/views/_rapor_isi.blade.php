@@ -1,6 +1,7 @@
 <div class="lembar">
     <div class="kop">
         <div class="sekolah">{{ $rapor['sekolah'] }}</div>
+        @if (!empty($rapor['alamat_sekolah']))<div class="sub">{{ $rapor['alamat_sekolah'] }}</div>@endif
         <div class="judul">LAPORAN HASIL BELAJAR (RAPOR)</div>
         <div class="sub">Semester {{ $rapor['semester_label'] }} &mdash; Tahun Ajaran {{ $rapor['tahun_ajaran'] }}</div>
     </div>
@@ -42,8 +43,8 @@
 
     <table class="ttd">
         <tr>
-            <td>Mengetahui,<br>Kepala Sekolah<br><br><br><br>______________________</td>
-            <td>Wali Kelas<br><br><br><br><br><strong>{{ $rapor['kelas']['wali_kelas'] ?? '______________________' }}</strong></td>
+            <td>Mengetahui,<br>Kepala Sekolah<br><br><br><br><strong>{{ $rapor['kepala_sekolah'] ?? '______________________' }}</strong>@if (!empty($rapor['nip_kepala_sekolah']))<br>NIP. {{ $rapor['nip_kepala_sekolah'] }}@endif</td>
+            <td>@if (!empty($rapor['tempat_tanggal'])){{ $rapor['tempat_tanggal'] }}<br>@endif Wali Kelas<br><br><br><br><br><strong>{{ $rapor['kelas']['wali_kelas'] ?? '______________________' }}</strong></td>
         </tr>
     </table>
 </div>

@@ -92,6 +92,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');
     Route::get('/monitoring', MonitoringController::class)->name('admin.monitoring');
     Route::get('/audit-log', [\App\Http\Controllers\Api\V1\Admin\AuditLogController::class, 'index'])->name('admin.audit-log');
+    Route::get('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'index'])->name('admin.pengaturan.index');
+    Route::put('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'update'])->name('admin.pengaturan.update');
 
     Route::apiResource('tahun-ajaran', TahunAjaranController::class);
     Route::post('/tahun-ajaran/{tahun_ajaran}/aktifkan', [TahunAjaranController::class, 'aktifkan'])
