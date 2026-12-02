@@ -5,19 +5,19 @@ import AuthGate from "@/components/AuthGate";
 import DashboardShell, { type MenuItem } from "@/components/DashboardShell";
 
 const MENU: MenuItem[] = [
-  { label: "Beranda", href: "/admin", ikon: "beranda" },
-  { label: "Monitoring Nilai", href: "/admin/monitoring", ikon: "grafik" },
+  { label: "Beranda", href: "/admin", ikon: "beranda", warna: "indigo" },
+  { label: "Monitoring Nilai", href: "/admin/monitoring", ikon: "grafik", warna: "sky" },
   { label: "Data Master", seksi: true },
-  { label: "Tahun Ajaran", href: "/admin/tahun-ajaran", ikon: "kalender" },
-  { label: "Jurusan", href: "/admin/jurusan", ikon: "lapisan" },
-  { label: "Mata Pelajaran", href: "/admin/mapel", ikon: "buku" },
-  { label: "Data Guru", href: "/admin/guru", ikon: "tas" },
-  { label: "Data Siswa", href: "/admin/siswa", ikon: "orang" },
-  { label: "Data Kelas", href: "/admin/kelas", ikon: "kotak" },
-  { label: "Pengampu (Guru–Mapel–Kelas)", href: "/admin/pengampu", ikon: "tautan" },
+  { label: "Tahun Ajaran", href: "/admin/tahun-ajaran", ikon: "kalender", warna: "amber" },
+  { label: "Jurusan", href: "/admin/jurusan", ikon: "lapisan", warna: "violet" },
+  { label: "Mata Pelajaran", href: "/admin/mapel", ikon: "buku", warna: "emerald" },
+  { label: "Data Guru", href: "/admin/guru", ikon: "tas", warna: "blue" },
+  { label: "Data Siswa", href: "/admin/siswa", ikon: "orang", warna: "teal" },
+  { label: "Data Kelas", href: "/admin/kelas", ikon: "kotak", warna: "orange" },
+  { label: "Pengampu (Guru–Mapel–Kelas)", href: "/admin/pengampu", ikon: "tautan", warna: "fuchsia" },
   { label: "Sistem", seksi: true },
-  { label: "Audit Log", href: "/admin/audit-log", ikon: "berkas" },
-  { label: "Pengaturan", href: "/admin/pengaturan", ikon: "gerigi" },
+  { label: "Audit Log", href: "/admin/audit-log", ikon: "berkas", warna: "rose" },
+  { label: "Pengaturan", href: "/admin/pengaturan", ikon: "gerigi", warna: "slate" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

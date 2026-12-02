@@ -10,9 +10,11 @@ export interface MenuItem {
   href?: string;
   /** Nama ikon SVG (lihat IKON) yang tampil di kiri label menu. */
   ikon?: string;
+  /** Kunci warna ikon (lihat WARNA) — tiap menu punya warna khasnya. */
+  warna?: string;
   /** Judul seksi (bukan tautan): pengelompok menu, mis. "Data Master". */
   seksi?: boolean;
-  children?: { label: string; href: string; badge?: string; ikon?: string }[];
+  children?: { label: string; href: string; badge?: string; ikon?: string; warna?: string }[];
 }
 
 /** Ikon garis 24x24 (gaya Lucide) untuk menu sidebar — Pola A. */
@@ -97,6 +99,25 @@ const IKON: Record<string, ReactNode> = {
   ),
 };
 
+/** Palet warna ikon menu: ubin pastel + ikon jenuh, selaras Gaya B. */
+const WARNA: Record<string, { tile: string; teks: string }> = {
+  indigo: { tile: "bg-indigo-100", teks: "text-indigo-600" },
+  sky: { tile: "bg-sky-100", teks: "text-sky-600" },
+  blue: { tile: "bg-blue-100", teks: "text-blue-600" },
+  violet: { tile: "bg-violet-100", teks: "text-violet-600" },
+  emerald: { tile: "bg-emerald-100", teks: "text-emerald-600" },
+  teal: { tile: "bg-teal-100", teks: "text-teal-600" },
+  orange: { tile: "bg-orange-100", teks: "text-orange-600" },
+  amber: { tile: "bg-amber-100", teks: "text-amber-600" },
+  rose: { tile: "bg-rose-100", teks: "text-rose-600" },
+  fuchsia: { tile: "bg-fuchsia-100", teks: "text-fuchsia-600" },
+  slate: { tile: "bg-slate-200", teks: "text-slate-600" },
+};
+
+function warnaDari(kunci?: string): { tile: string; teks: string } {
+  return WARNA[kunci ?? "indigo"] ?? WARNA.indigo;
+}
+
 function Ikon({ nama, className }: { nama?: string; className?: string }) {
   if (!nama || !IKON[nama]) return null;
   return (
@@ -180,7 +201,9 @@ export default function DashboardShell({
                   className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <Ikon nama={item.ikon} className="h-[18px] w-[18px] shrink-0 text-slate-400" />
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${warnaDari(item.warna).tile} ${warnaDari(item.warna).teks}`}>
+                      <Ikon nama={item.ikon} className="h-[18px] w-[18px]" />
+                    </span>
                     <span className="truncate">{item.label}</span>
                   </span>
                   <span className="text-xs">{(grupBuka[item.label] ?? true) ? "▾" : "▸"}</span>
@@ -195,7 +218,7 @@ export default function DashboardShell({
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
-                        <Ikon nama={c.ikon} className={`h-4 w-4 shrink-0 ${aktif(c.href) ? "text-white" : "text-slate-400"}`} />
+                        <Ikon nama={c.ikon} className={`h-4 w-4 shrink-0 ${aktif(c.href) ? "text-white" : warnaDari(c.warna).teks}`} />
                         <span className="truncate">{c.label}</span>
                       </span>
                       {c.badge && <span className="ml-2 shrink-0 text-xs">{c.badge}</span>}
@@ -210,7 +233,13 @@ export default function DashboardShell({
                   aktif(item.href) ? "bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/25" : ""
                 }`}
               >
-                <Ikon nama={item.ikon} className={`h-[18px] w-[18px] shrink-0 ${aktif(item.href) ? "text-white" : "text-slate-400"}`} />
+                <span
+                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
+                    aktif(item.href) ? "bg-white/20 text-white" : `${warnaDari(item.warna).tile} ${warnaDari(item.warna).teks}`
+                  }`}
+                >
+                  <Ikon nama={item.ikon} className="h-[18px] w-[18px]" />
+                </span>
                 <span className="truncate">{item.label}</span>
               </Link>
             )
@@ -272,7 +301,7 @@ export default function DashboardShell({
                       href={c.href}
                       className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                     >
-                      <Ikon nama={c.ikon} className="h-4 w-4 shrink-0" />
+                      <Ikon nama={c.ikon} className={`h-4 w-4 shrink-0 ${aktif(c.href) ? "" : warnaDari(c.warna).teks}`} />
                       {c.label}
                     </Link>
                   )),
@@ -283,7 +312,7 @@ export default function DashboardShell({
                     href={item.href ?? "#"}
                     className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                   >
-                    <Ikon nama={item.ikon} className="h-4 w-4 shrink-0" />
+                    <Ikon nama={item.ikon} className={`h-4 w-4 shrink-0 ${aktif(item.href) ? "" : warnaDari(item.warna).teks}`} />
                     {item.label}
                   </Link>,
                 ]

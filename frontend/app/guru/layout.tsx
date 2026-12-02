@@ -11,6 +11,8 @@ export interface KelompokMapel {
   kelas_list: { gmk_id: number; kelas: string; status_nilai: string; status_kirim: string }[];
 }
 
+const PALET = ["violet", "sky", "emerald", "orange", "rose", "blue", "teal", "amber", "fuchsia", "indigo"];
+
 const BADGE: Record<string, string> = {
   belum: "○",
   sebagian: "◐",
@@ -22,16 +24,18 @@ export default function GuruLayout({ children }: { children: ReactNode }) {
   const { data } = useLoad<KelompokMapel[]>(() => api.get("/guru/kelas-anda"));
 
   const menu: MenuItem[] = [
-    { label: "Beranda", href: "/guru", ikon: "beranda" },
+    { label: "Beranda", href: "/guru", ikon: "beranda", warna: "indigo" },
     ...((data ?? []).length > 0 ? [{ label: "Mata Pelajaran", seksi: true }] : []),
-    ...(data ?? []).map((k) => ({
+    ...(data ?? []).map((k, i) => ({
       label: k.mapel.nama,
       ikon: "buku",
+      warna: PALET[i % PALET.length],
       children: k.kelas_list.map((c) => ({
         label: c.kelas,
         href: `/guru/pengampu/${c.gmk_id}`,
         badge: BADGE[c.status_nilai] ?? "",
         ikon: "kotak",
+        warna: PALET[i % PALET.length],
       })),
     })),
   ];

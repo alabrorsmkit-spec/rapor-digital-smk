@@ -16,16 +16,19 @@ export interface KelasSaya {
   rapor_cetak_terkunci: boolean;
 }
 
+const PALET = ["violet", "sky", "emerald", "orange", "rose", "blue", "teal", "amber", "fuchsia", "indigo"];
+
 export default function WaliKelasLayout({ children }: { children: ReactNode }) {
   const { data } = useLoad<KelasSaya[]>(() => api.get("/wali-kelas/kelas-saya"));
 
   const menu: MenuItem[] = [
-    { label: "Beranda", href: "/wali-kelas", ikon: "beranda" },
+    { label: "Beranda", href: "/wali-kelas", ikon: "beranda", warna: "indigo" },
     ...((data ?? []).length > 0 ? [{ label: "Kelas Saya", seksi: true }] : []),
-    ...(data ?? []).map((k) => ({
+    ...(data ?? []).map((k, i) => ({
       label: k.nama,
       href: `/wali-kelas/kelas/${k.kelas_id}`,
       ikon: "kotak",
+      warna: PALET[i % PALET.length],
     })),
   ];
 
