@@ -10,5 +10,12 @@ RUN apt-get update \
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
+
+# Kode aplikasi disalin ke dalam image (wajib untuk Railway yang tidak
+# memasang volume kode; pada Docker Compose lokal, salinan ini tertutup
+# oleh volume mount ./backend sehingga alur pengembangan tidak berubah).
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction
+
 EXPOSE 8000
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

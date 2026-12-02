@@ -1,5 +1,10 @@
-vendor/
-node_modules/
 .env
-.git/
+vendor
+node_modules
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
 storage/logs/*
+bootstrap/cache/*.php
+.phpunit.result.cache
+database/*.sqlite*
