@@ -117,7 +117,7 @@ export default function CrudPage({
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               placeholder="Cari…"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-sky-500"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
             />
             <button type="submit" className={btnNetral}>
               Cari

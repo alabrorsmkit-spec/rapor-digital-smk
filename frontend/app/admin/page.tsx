@@ -20,9 +20,9 @@ export default function AdminBeranda() {
   if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
 
   const kartu = [
-    { label: "Guru", nilai: data.jumlah_guru, tile: "bg-sky-100 text-sky-700", huruf: "G" },
-    { label: "Siswa", nilai: data.jumlah_siswa, tile: "bg-emerald-100 text-emerald-700", huruf: "S" },
-    { label: "Kelas", nilai: data.jumlah_kelas, tile: "bg-amber-100 text-amber-700", huruf: "K" },
+    { label: "Guru", nilai: data.jumlah_guru, tile: "bg-rose-100 text-rose-600", huruf: "G" },
+    { label: "Siswa", nilai: data.jumlah_siswa, tile: "bg-sky-100 text-sky-600", huruf: "S" },
+    { label: "Kelas", nilai: data.jumlah_kelas, tile: "bg-orange-100 text-orange-600", huruf: "K" },
     { label: "Mata Pelajaran", nilai: data.jumlah_mapel, tile: "bg-violet-100 text-violet-700", huruf: "M" },
   ];
 
@@ -49,7 +49,7 @@ export default function AdminBeranda() {
         </div>
         <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500"
+            className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"
             style={{ width: `${data.pengampu.persen_terkirim}%` }}
           />
         </div>

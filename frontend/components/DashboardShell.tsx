@@ -54,7 +54,7 @@ export default function DashboardShell({
     <div className="flex min-h-screen bg-[#f2f7fc] text-slate-800">
       <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200/80 bg-white text-slate-600 md:flex">
         <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-lg font-bold text-white shadow-sm shadow-sky-600/30">R</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-sm shadow-indigo-600/40">R</span>
           <span>
             <span className="block text-base font-bold leading-tight text-slate-900">Rapor Digital SMK</span>
             <span className="block text-xs text-slate-400">SMK IT AL-ABROR</span>
@@ -66,7 +66,7 @@ export default function DashboardShell({
               <div key={i}>
                 <button
                   onClick={() => setGrupBuka((g) => ({ ...g, [item.label]: !(g[item.label] ?? true) }))}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-500 transition hover:bg-sky-50 hover:text-sky-700"
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-500 transition hover:bg-indigo-50 hover:text-indigo-700"
                 >
                   <span className="truncate">{item.label}</span>
                   <span className="text-xs">{(grupBuka[item.label] ?? true) ? "▾" : "▸"}</span>
@@ -76,8 +76,8 @@ export default function DashboardShell({
                     <Link
                       key={c.href + c.label}
                       href={c.href}
-                      className={`ml-3 flex items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-sky-50 hover:text-sky-700 ${
-                        aktif(c.href) ? "bg-sky-600 font-semibold text-white shadow-sm shadow-sky-600/25" : ""
+                      className={`ml-3 flex items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-600 transition hover:bg-indigo-50 hover:text-indigo-700 ${
+                        aktif(c.href) ? "bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/25" : ""
                       }`}
                     >
                       <span className="truncate">{c.label}</span>
@@ -89,8 +89,8 @@ export default function DashboardShell({
               <Link
                 key={i}
                 href={item.href ?? "#"}
-                className={`block rounded-xl px-3 py-2 text-sm transition hover:bg-sky-50 hover:text-sky-700 ${
-                  aktif(item.href) ? "bg-sky-600 font-semibold text-white shadow-sm shadow-sky-600/25" : ""
+                className={`block rounded-xl px-3 py-2 text-sm transition hover:bg-indigo-50 hover:text-indigo-700 ${
+                  aktif(item.href) ? "bg-indigo-600 font-semibold text-white shadow-sm shadow-indigo-600/25" : ""
                 }`}
               >
                 {item.label}
@@ -110,7 +110,7 @@ export default function DashboardShell({
               <select
                 value={peranAktif}
                 onChange={(e) => router.push(hrefPeran(e.target.value))}
-                className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800 outline-none"
+                className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800 outline-none"
                 aria-label="Ganti peran"
               >
                 {sesi.roles.map((r) => (
@@ -120,14 +120,14 @@ export default function DashboardShell({
                 ))}
               </select>
             ) : (
-              <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-800">
+              <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-800">
                 {LABEL_PERAN[peranAktif] ?? peranAktif}
               </span>
             )}
-            <Link href="/profil" className="font-medium text-sky-700 transition hover:text-sky-900">
+            <Link href="/profil" className="font-medium text-indigo-700 transition hover:text-indigo-900">
               Profil
             </Link>
-            <button onClick={keluar} className="font-medium text-sky-700 transition hover:text-sky-900">
+            <button onClick={keluar} className="font-medium text-indigo-700 transition hover:text-indigo-900">
               Keluar
             </button>
           </div>
@@ -146,7 +146,7 @@ export default function DashboardShell({
                     <Link
                       key={c.href + c.label}
                       href={c.href}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-sky-600 font-semibold text-white" : "bg-sky-50 text-slate-600"}`}
+                      className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(c.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                     >
                       {c.label}
                     </Link>
@@ -156,7 +156,7 @@ export default function DashboardShell({
                   <Link
                     key={i}
                     href={item.href ?? "#"}
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-sky-600 font-semibold text-white" : "bg-sky-50 text-slate-600"}`}
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-sm ${aktif(item.href) ? "bg-indigo-600 font-semibold text-white" : "bg-indigo-50 text-slate-600"}`}
                   >
                     {item.label}
                   </Link>,
