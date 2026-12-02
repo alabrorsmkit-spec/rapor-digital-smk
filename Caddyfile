@@ -1,0 +1,12 @@
+# Gerbang depan satu domain: API & berkas foto ke Laravel, sisanya ke Next.js.
+:{$PORT:8080} {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle /storage/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

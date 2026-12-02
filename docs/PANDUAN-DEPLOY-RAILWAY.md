@@ -1,52 +1,37 @@
-# Panduan Deploy — Railway (Jalur Utama)
+# Panduan Deploy — Railway (Satu Layanan, Pola CBT)
 
-Menjalankan Rapor Digital SMK di **Railway** (akun yang sama dengan aplikasi
-CBT AL-ABROR), memakai domain sekolah sendiri:
+Rapor Digital SMK dijalankan di **Railway** sebagai **satu layanan aplikasi**
+(backend Laravel + frontend Next.js digabung dalam satu image, ditambah
+PostgreSQL sebagai layanan database — persis pola aplikasi CBT AL-ABROR).
 
-- Aplikasi: **https://rapor.smkitalabror.we.id**
-- API: **https://api.smkitalabror.we.id**
-- Domain dikelola di **IDWebHost** (DNS diarahkan ke Railway dengan CNAME)
-- Biaya: paket Hobby $5/bulan + pemakaian; total riil aplikasi sekecil ini
-  biasanya **$9–15/bulan**. Tidak ada pendaftaran baru dan tidak perlu kartu
-  untuk memulai masa uji coba.
+- Aplikasi + API satu domain: **https://rapor.smkitalabror.we.id**
+  (API berada di jalur yang sama: `https://rapor.smkitalabror.we.id/api/v1`)
+- Domain dikelola di **IDWebHost** (satu record CNAME)
+- Biaya: paket Hobby $5/bulan + pemakaian sumber daya.
 
-Satu proyek Railway berisi 3 layanan dari repo GitHub yang sama:
-**PostgreSQL**, **backend** (folder `backend/`), **frontend** (folder
-`frontend/`). Setiap ada push ke GitHub, Railway men-deploy ulang otomatis.
+Di dalam image gabungan (Dockerfile di root repo), **Caddy** menjadi gerbang
+depan: jalur `/api/*` dan `/storage/*` diteruskan ke Laravel
+(127.0.0.1:8000), selebihnya ke Next.js (127.0.0.1:3000). Karena satu domain,
+frontend memanggil API dengan alamat relatif `/api/v1` — tidak ada lagi
+urusan CORS atau subdomain `api.` terpisah.
 
----
+## Isi proyek Railway
 
-## Langkah 1 — Buat proyek dari GitHub
+| Layanan | Asal | Keterangan |
+|---|---|---|
+| `rapor` | GitHub repo ini, Root Directory `/` | Aplikasi gabungan (Dockerfile root) |
+| `Postgres` | Database Railway | Database aplikasi |
 
-1. Masuk ke **railway.com** dengan akun yang dipakai aplikasi CBT.
-2. **New Project** → **Deploy from GitHub repo** → pilih
-   **rapor-digital-smk**. Layanan pertama yang dibuat adalah frontend —
-   tidak apa, kita atur setelahnya. Ganti namanya menjadi `frontend`.
-3. Di proyek yang sama: **New** → **GitHub Repo** → repo yang sama lagi →
-   layanan kedua, ganti namanya menjadi `backend`.
-4. **New** → **Database** → **PostgreSQL**. Layanan database selesai dibuat.
-
-## Langkah 2 — Atur layanan backend
-
-Klik layanan **backend** → tab **Settings**:
-
-- **Root Directory**: `/backend`
-- **Start Command**:
-  ```
-  composer install --no-dev --optimize-autoloader --no-interaction && php artisan migrate --force && (php artisan storage:link || true) && php artisan serve --host=0.0.0.0 --port=$PORT
-  ```
-- **Volumes** (agar foto profil guru tidak hilang setiap deploy):
-  tambah volume dengan Mount Path `/var/www/html/storage/app/public`.
-
-Lalu tab **Variables**, tambahkan:
+## Variabel layanan `rapor`
 
 | Nama | Nilai |
 |---|---|
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
-| `APP_URL` | `https://api.smkitalabror.we.id` |
+| `APP_URL` | `https://rapor.smkitalabror.we.id` |
 | `FRONTEND_URL` | `https://rapor.smkitalabror.we.id` |
-| `ADMIN_PASSWORD` | kata sandi admin yang kuat (Anda yang menentukan) |
+| `ADMIN_PASSWORD` | kata sandi admin awal (ganti setelah login pertama) |
+| `APP_KEY` | dibuat lewat Shell: `php artisan key:generate --show`, salin hasilnya |
 | `DB_CONNECTION` | `pgsql` |
 | `DB_HOST` | `${{Postgres.PGHOST}}` |
 | `DB_PORT` | `${{Postgres.PGPORT}}` |
@@ -54,86 +39,39 @@ Lalu tab **Variables**, tambahkan:
 | `DB_USERNAME` | `${{Postgres.PGUSER}}` |
 | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
 
-Terakhir, `APP_KEY`: setelah deploy pertama berjalan, buka layanan backend →
-menu **Shell**, jalankan:
+Pengaturan lain layanan `rapor`:
 
-```bash
-php artisan key:generate --show
-```
+- **Volume**: mount path `/var/www/html/storage/app/public`
+  (agar foto profil guru tidak hilang setiap deploy ulang).
+- **Start Command**: kosongkan — Dockerfile sudah mengurusnya
+  (`start.sh`: migrasi → storage:link → Laravel + Next.js + Caddy).
+- Migrasi database berjalan otomatis setiap layanan menyala.
 
-Salin hasilnya (diawali `base64:`) ke Variables sebagai `APP_KEY`, lalu
-biarkan Railway men-deploy ulang.
+## Langkah ringkas
 
-Isi data awal — **sekali saja**, dari Shell yang sama:
-
-```bash
-php artisan db:seed --force
-```
-
-## Langkah 3 — Atur layanan frontend
-
-Klik layanan **frontend** → tab **Settings**:
-
-- **Root Directory**: `/frontend`
-
-Tab **Variables**:
-
-| Nama | Nilai |
-|---|---|
-| `RAILWAY_DOCKERFILE_PATH` | `Dockerfile.prod` |
-| `NEXT_PUBLIC_API_URL` | `https://api.smkitalabror.we.id/api/v1` |
-
-`RAILWAY_DOCKERFILE_PATH` membuat Railway memakai `frontend/Dockerfile.prod`
-(build produksi Next.js), dan alamat API ditanam saat build — jadi variabel
-ini harus terisi **sebelum** deploy frontend yang berhasil.
-
-## Langkah 4 — Tempel domain (Railway → IDWebHost)
-
-Di Railway, untuk masing-masing layanan:
-
-- frontend → **Settings** → **Networking** → **Custom Domain** →
-  `rapor.smkitalabror.we.id`
-- backend → **Settings** → **Networking** → **Custom Domain** →
-  `api.smkitalabror.we.id`
-
-Railway menampilkan **alamat tujuan CNAME** untuk tiap domain. Salin, lalu di
-**Member Area IDWebHost** → Domain → `smkitalabror.we.id` → **DNS
-Management** → **Add New Record**, buat dua record **CNAME**:
-
-| Host Name | Address |
-|---|---|
-| `rapor` | alamat CNAME dari layanan frontend |
-| `api` | alamat CNAME dari layanan backend |
-
-**Save Changes**, tunggu propagasi (beberapa menit–beberapa jam). Railway
-mengaktifkan HTTPS otomatis setelah DNS terbaca. Paket Hobby mengizinkan 2
-domain khusus — tepat untuk kebutuhan kita.
-
-## Langkah 5 — Uji
-
-1. Buka **https://api.smkitalabror.we.id/api/v1/health** → harus menjawab
-   status sehat.
-2. Buka **https://rapor.smkitalabror.we.id** → halaman login tampil.
-3. Masuk sebagai admin (`admin` + `ADMIN_PASSWORD` dari Langkah 2), lalu uji
-   menu **Profil** → ganti kata sandi dan unggah foto (memastikan volume
-   bekerja).
+1. Buat proyek → **Deploy from GitHub repo** → repo ini. Ganti nama layanan
+   menjadi `rapor`, Root Directory `/`.
+2. Tambah **New → Database → PostgreSQL**.
+3. Isi variabel di atas (kecuali `APP_KEY`), pasang volume, deploy.
+4. Buka Shell layanan `rapor`: `php artisan key:generate --show` → isi
+   `APP_KEY` → deploy ulang. Lalu sekali saja: `php artisan db:seed --force`.
+5. Generate Domain sementara → uji `/api/v1/health` dan login admin.
+6. **Custom Domain** `rapor.smkitalabror.we.id` → Railway memberi alamat
+   CNAME → di IDWebHost (DNS Management) buat record **CNAME** host `rapor`
+   ke alamat itu → Save Changes → tunggu propagasi, HTTPS otomatis aktif.
 
 ## Perawatan
 
-- **Update aplikasi**: cukup push ke GitHub — Railway men-deploy ulang
-  kedua layanan otomatis. Migrasi database ikut berjalan dari Start Command
-  backend.
-- **Backup database**: Railway → layanan PostgreSQL → tab **Backups**
-  (jadwalkan), atau sesekali ekspor dari tab Data. Biasakan sebelum libur
+- **Update**: push ke GitHub → Railway men-deploy ulang otomatis.
+- **Backup**: layanan PostgreSQL → tab Backups; biasakan sebelum libur
   panjang.
-- **Memantau biaya**: Railway → Usage. Bila pemakaian membengkak, layanan
-  yang paling banyak memakai memori biasanya database — periksa di sana.
+- **Biaya**: pantau di menu Usage Railway.
 
 ## Pemecahan masalah
 
 | Gejala | Periksa |
 |---|---|
-| Backend gagal start | Tab Deployments → View Logs; penyebab tersering: variabel `DB_*` belum dirujuk ke layanan Postgres, atau `APP_KEY` belum terisi |
-| Frontend tampil tapi login berputar/gagal | `NEXT_PUBLIC_API_URL` salah atau domain `api.` belum terpropagasi; cek Langkah 5.1 |
-| Foto profil hilang setelah deploy | Volume belum terpasang di mount path yang benar (Langkah 2) |
-| Domain tidak terbaca Railway | Record CNAME di IDWebHost belum tersimpan/terpropagasi; pastikan tidak ada record A lama untuk host `rapor`/`api` yang bentrok |
+| Layanan gagal menyala | Deploy Logs; tersering: variabel `DB_*` belum dirujuk ke Postgres, atau `APP_KEY` belum terisi |
+| Halaman tampil tapi API error | Buka `/api/v1/health` di domain yang sama; bila gagal, cek log Laravel dari Shell (`tail storage/logs/laravel.log`) |
+| Foto profil hilang setelah deploy | Volume belum terpasang pada mount path yang benar |
+| Domain tidak terbaca | CNAME di IDWebHost belum tersimpan/terpropagasi; pastikan tidak ada record A lama untuk host `rapor` |

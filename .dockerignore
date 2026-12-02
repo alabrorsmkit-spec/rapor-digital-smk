@@ -1,0 +1,10 @@
+.git
+backend/vendor
+backend/.env
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/database/*.sqlite*
+frontend/node_modules
+frontend/.next
