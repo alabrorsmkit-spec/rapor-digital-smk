@@ -5,8 +5,9 @@
 FROM php:8.5-cli
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev libicu-dev libonig-dev libxml2-dev \
-    && docker-php-ext-install pdo_pgsql pgsql zip bcmath intl \
+    && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev libicu-dev libonig-dev libxml2-dev libgd-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql pgsql zip bcmath intl gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
