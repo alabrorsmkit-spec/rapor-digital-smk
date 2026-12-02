@@ -1,4 +1,4 @@
-# Frontend Rapor Digital SMK — Next.js di Node 24 LTS
+# Frontend Rapor Digital SMK — Next.js di Node 24 LTS (pengembangan/Codespaces)
 FROM node:24-alpine
 
 WORKDIR /app

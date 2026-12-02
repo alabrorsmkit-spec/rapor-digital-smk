@@ -1,4 +1,2 @@
-node_modules/
-.next/
-.env*.local
-.git/
+node_modules
+.next
