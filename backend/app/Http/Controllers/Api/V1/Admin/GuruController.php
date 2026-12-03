@@ -83,7 +83,27 @@ class GuruController extends Controller
             'jenis_kelamin' => ['sometimes', Rule::in(['L', 'P'])],
         ]);
 
-        $guru->update($data);
+        $nikLama = $guru->nik;
+        // Koreksi NIK ikut membetulkan username akun login — selama akun
+        // masih memakai pola bawaan username = NIK lama. Username khusus
+        // yang ditentukan admin saat pembuatan akun tidak diubah.
+        $sinkronUsername = isset($data['nik']) && $data['nik'] !== $nikLama
+            && $guru->user && $guru->user->username === $nikLama;
+
+        if ($sinkronUsername && User::where('username', $data['nik'])->whereKeyNot($guru->user->id)->exists()) {
+            return ApiResponse::error('NIK baru sudah dipakai sebagai username akun lain.', [
+                'nik' => ['NIK baru sudah dipakai sebagai username akun lain.'],
+            ], 422);
+        }
+
+        DB::transaction(function () use ($guru, $data, $sinkronUsername) {
+            $guru->update($data);
+
+            if ($sinkronUsername) {
+                $guru->user->update(['username' => $data['nik']]);
+                $guru->user->tokens()->delete(); // paksa login ulang dengan username baru
+            }
+        });
 
         return ApiResponse::success($guru->load('user'));
     }

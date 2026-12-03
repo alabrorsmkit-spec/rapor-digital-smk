@@ -127,6 +127,33 @@ class AdminCrudTest extends TestCase
         ])->assertOk();
     }
 
+    public function test_update_nik_guru_menyinkronkan_username_login(): void
+    {
+        $guruId = $this->admin()->postJson('/api/v1/admin/guru', [
+            'nama' => 'Guru Koreksi',
+            'nik' => '1111222233334444',
+            'jenis_kelamin' => 'L',
+        ])->assertCreated()->json('data.id');
+
+        // Koreksi NIK (salah ketik satu digit) → username login ikut berubah.
+        $this->admin()->putJson("/api/v1/admin/guru/{$guruId}", ['nik' => '1111222233334445'])
+            ->assertOk()
+            ->assertJsonPath('data.nik', '1111222233334445')
+            ->assertJsonPath('data.user.username', '1111222233334445');
+
+        $this->assertDatabaseHas('users', ['username' => '1111222233334445']);
+        $this->assertDatabaseMissing('users', ['username' => '1111222233334444']);
+
+        // Login dengan username baru berhasil (password tidak ikut berubah).
+        $ta = TahunAjaran::where('nama', '2026/2027')->firstOrFail();
+        $this->postJson('/api/v1/auth/login', [
+            'username' => '1111222233334445',
+            'password' => '1111222233334444',
+            'tahun_ajaran_id' => $ta->id,
+            'semester' => 'ganjil',
+        ])->assertOk();
+    }
+
     public function test_siswa_crud(): void
     {
         $id = $this->admin()->postJson('/api/v1/admin/siswa', [
