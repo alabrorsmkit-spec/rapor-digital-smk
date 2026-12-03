@@ -72,16 +72,35 @@ export const inputCls =
 
 export function Field({
   label,
+  required,
   children,
 }: {
   label: string;
+  required?: boolean;
   children: ReactNode;
 }) {
   return (
     <label className="block text-sm font-medium text-slate-700">
       {label}
+      {required && <span className="text-red-500"> *</span>}
       {children}
     </label>
+  );
+}
+
+/** Judul seksi di dalam form tergrup (Form A): ikon indigo + garis pemisah. */
+export function SeksiForm({ judul }: { judul: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
+        </svg>
+      </span>
+      <h4 className="text-sm font-semibold text-indigo-900">{judul}</h4>
+      <span className="h-px flex-1 bg-slate-200/70" />
+    </div>
   );
 }
 

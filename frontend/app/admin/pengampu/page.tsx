@@ -75,6 +75,7 @@ export default function PengampuPage() {
         fields={[
           {
             key: "guru_id",
+            grup: "Pengampu",
             label: "Guru",
             tipe: "select",
             required: true,
@@ -82,6 +83,7 @@ export default function PengampuPage() {
           },
           {
             key: "mapel_id",
+            grup: "Pengampu",
             label: "Mata Pelajaran",
             tipe: "select",
             required: true,
@@ -89,6 +91,7 @@ export default function PengampuPage() {
           },
           {
             key: "kelas_id",
+            grup: "Pengampu",
             label: "Kelas (tahun ajaran mengikuti kelas)",
             tipe: "select",
             required: true,
@@ -96,6 +99,7 @@ export default function PengampuPage() {
           },
           {
             key: "semester",
+            grup: "Pengampu",
             label: "Semester",
             tipe: "select",
             required: true,
@@ -104,9 +108,9 @@ export default function PengampuPage() {
               { value: "genap", label: "Genap" },
             ],
           },
-          { key: "jam_per_minggu", label: "Jam per Minggu", tipe: "number" },
-          { key: "bobot_sumatif", label: "Bobot Sumatif", tipe: "number" },
-          { key: "bobot_sas", label: "Bobot SAS", tipe: "number" },
+          { key: "jam_per_minggu", label: "Jam per Minggu", tipe: "number", grup: "Pengaturan Nilai" },
+          { key: "bobot_sumatif", label: "Bobot Sumatif", tipe: "number", grup: "Pengaturan Nilai" },
+          { key: "bobot_sas", label: "Bobot SAS", tipe: "number", grup: "Pengaturan Nilai" },
         ]}
         aksiBaris={(row) => (
           <>

@@ -47,10 +47,11 @@ export default function GuruAdminPage() {
           },
         ]}
         fields={[
-          { key: "nama", label: "Nama Guru", required: true },
-          { key: "nik", label: "NIK (jadi username & password awal)", required: true },
-          { key: "nip", label: "NIP (opsional)" },
+          { key: "nama", label: "Nama Guru", required: true, grup: "Identitas Guru" },
+          { key: "nik", label: "NIK (jadi username & password awal)", required: true, grup: "Identitas Guru" },
+          { key: "nip", label: "NIP (opsional)", grup: "Identitas Guru" },
           {
+            grup: "Identitas Guru",
             key: "jenis_kelamin",
             label: "Jenis Kelamin",
             tipe: "select",
@@ -60,9 +61,9 @@ export default function GuruAdminPage() {
               { value: "P", label: "Perempuan" },
             ],
           },
-          { key: "tempat_lahir", label: "Tempat Lahir" },
-          { key: "tanggal_lahir", label: "Tanggal Lahir", tipe: "date" },
-          { key: "pendidikan_terakhir", label: "Pendidikan Terakhir" },
+          { key: "tempat_lahir", label: "Tempat Lahir", grup: "Data Pribadi" },
+          { key: "tanggal_lahir", label: "Tanggal Lahir", tipe: "date", grup: "Data Pribadi" },
+          { key: "pendidikan_terakhir", label: "Pendidikan Terakhir", grup: "Data Pribadi" },
         ]}
         aksiBaris={(row, reload) => (
           <button className={btnKecil} onClick={() => setResetUntuk(row)}>

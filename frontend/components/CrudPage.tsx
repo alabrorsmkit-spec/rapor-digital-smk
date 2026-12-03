@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { api, ApiError } from "@/lib/api";
 import { useLoad, useAksi } from "@/lib/useLoad";
-import { btnBahaya, btnKecil, btnNetral, btnPrimer, ErrorBox, Field, inputCls, Loading, Modal, PesanBox } from "./ui";
+import { btnBahaya, btnKecil, btnNetral, btnPrimer, ErrorBox, Field, inputCls, Loading, Modal, PesanBox, SeksiForm } from "./ui";
 
 export interface Kolom {
   key: string;
@@ -18,6 +18,10 @@ export interface FieldDef {
   options?: { value: string; label: string }[];
   required?: boolean;
   hint?: string;
+  /** Nama seksi (Form A): field pertama pada grup baru memunculkan judul seksi. */
+  grup?: string;
+  /** Rentang dua kolom penuh pada grid form. */
+  penuh?: boolean;
 }
 
 export type Baris = Record<string, unknown>;
@@ -185,38 +189,61 @@ export default function CrudPage({
       )}
 
       {form !== null && (
-        <Modal judul={`${form.id ? "Ubah" : "Tambah"} ${judulForm}`} onTutup={() => setForm(null)}>
-          <form onSubmit={simpan} className="space-y-3">
-            {fields.map((f) => (
-              <Field key={f.key} label={f.label}>
-                {f.tipe === "select" ? (
-                  <select
-                    required={f.required}
-                    value={nilai[f.key] ?? ""}
-                    onChange={(e) => setNilai((n) => ({ ...n, [f.key]: e.target.value }))}
-                    className={inputCls}
-                  >
-                    <option value="">— pilih —</option>
-                    {(f.options ?? []).map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type={f.tipe ?? "text"}
-                    required={f.required}
-                    value={nilai[f.key] ?? ""}
-                    onChange={(e) => setNilai((n) => ({ ...n, [f.key]: e.target.value }))}
-                    className={inputCls}
-                  />
-                )}
-                {f.hint && <span className="mt-1 block text-xs font-normal text-slate-500">{f.hint}</span>}
-              </Field>
-            ))}
-            <PesanBox pesan={aksi.pesan} />
-            <div className="flex justify-end gap-2 pt-2">
+        <Modal judul={`${form.id ? "Ubah" : "Tambah"} ${judulForm}`} onTutup={() => setForm(null)} lebar="max-w-2xl">
+          <form onSubmit={simpan}>
+            {aksi.pesan && (
+              <div className="mb-4">
+                <PesanBox pesan={aksi.pesan} />
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+              {(() => {
+                const simpul: ReactNode[] = [];
+                let grupAktif: string | undefined;
+                for (const f of fields) {
+                  if (f.grup && f.grup !== grupAktif) {
+                    grupAktif = f.grup;
+                    simpul.push(
+                      <div key={`grup-${f.grup}`} className="sm:col-span-2">
+                        <SeksiForm judul={f.grup} />
+                      </div>
+                    );
+                  }
+                  simpul.push(
+                    <div key={f.key} className={f.penuh ? "sm:col-span-2" : undefined}>
+                      <Field label={f.label} required={f.required}>
+                        {f.tipe === "select" ? (
+                          <select
+                            required={f.required}
+                            value={nilai[f.key] ?? ""}
+                            onChange={(e) => setNilai((n) => ({ ...n, [f.key]: e.target.value }))}
+                            className={inputCls}
+                          >
+                            <option value="">— pilih —</option>
+                            {(f.options ?? []).map((o) => (
+                              <option key={o.value} value={o.value}>
+                                {o.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            type={f.tipe ?? "text"}
+                            required={f.required}
+                            value={nilai[f.key] ?? ""}
+                            onChange={(e) => setNilai((n) => ({ ...n, [f.key]: e.target.value }))}
+                            className={inputCls}
+                          />
+                        )}
+                        {f.hint && <span className="mt-1 block text-xs font-normal text-slate-500">{f.hint}</span>}
+                      </Field>
+                    </div>
+                  );
+                }
+                return simpul;
+              })()}
+            </div>
+            <div className="-mx-6 -mb-6 mt-6 flex justify-end gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/70 px-6 py-4">
               <button type="button" onClick={() => setForm(null)} className={btnNetral}>
                 Batal
               </button>
