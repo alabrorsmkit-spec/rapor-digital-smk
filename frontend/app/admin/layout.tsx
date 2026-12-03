@@ -15,6 +15,7 @@ const MENU: MenuItem[] = [
   { label: "Data Siswa", href: "/admin/siswa", ikon: "orang", warna: "teal" },
   { label: "Data Kelas", href: "/admin/kelas", ikon: "kotak", warna: "orange" },
   { label: "Pengampu (Guru–Mapel–Kelas)", href: "/admin/pengampu", ikon: "tautan", warna: "fuchsia" },
+  { label: "Pembina Ekstrakurikuler", href: "/admin/pembina-ekskul", ikon: "buku", warna: "rose" },
   { label: "Sistem", seksi: true },
   { label: "Audit Log", href: "/admin/audit-log", ikon: "berkas", warna: "rose" },
   { label: "Pengaturan", href: "/admin/pengaturan", ikon: "gerigi", warna: "slate" },

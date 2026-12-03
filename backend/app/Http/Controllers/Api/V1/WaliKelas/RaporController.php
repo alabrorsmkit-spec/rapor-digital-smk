@@ -66,6 +66,36 @@ class RaporController extends WaliKelasController
         return Pdf::loadView('rapor-massal', ['daftarRapor' => $daftar])->setPaper('a4')->download($namaFile);
     }
 
+    /** Cetak leger kelas (PDF lanskap) — terkunci selama ada mapel belum terkirim. */
+    public function legerPdf(Request $request, int $kelasId, RaporService $raporService)
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $konteks = $this->konteks($request);
+
+        if ($resp = $this->tolakBilaTerkunci($raporService, $kelas, $konteks['semester'])) {
+            return $resp;
+        }
+
+        $leger = $raporService->dataLeger($kelas, $konteks['semester']);
+        $namaFile = 'leger-'.preg_replace('/[^A-Za-z0-9]+/', '-', $kelas->nama).'.pdf';
+
+        return Pdf::loadView('leger', ['leger' => $leger])->setPaper('a4', 'landscape')->download($namaFile);
+    }
+
+    /** Halaman identitas (keterangan diri) peserta didik — tanpa kunci cetak nilai. */
+    public function identitasPdf(Request $request, int $kelasId, int $siswaId, RaporService $raporService)
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $this->pastikanAnggota($kelas, $siswaId);
+        $konteks = $this->konteks($request);
+
+        $siswa = Siswa::findOrFail($siswaId);
+        $rapor = $raporService->dataRapor($kelas, $siswa, $konteks['semester']);
+        $namaFile = 'identitas-'.preg_replace('/[^A-Za-z0-9]+/', '-', $siswa->nama).'.pdf';
+
+        return Pdf::loadView('identitas', ['rapor' => $rapor])->setPaper('a4')->download($namaFile);
+    }
+
     private function tolakBilaTerkunci(RaporService $raporService, $kelas, string $semester): ?JsonResponse
     {
         $status = $raporService->statusCetak($kelas, $semester);

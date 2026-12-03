@@ -15,7 +15,16 @@ class Siswa extends Model
 
     protected $table = 'siswa';
 
-    protected $fillable = ['nis', 'nisn', 'nama', 'jenis_kelamin'];
+    protected $fillable = [
+        'nis', 'nisn', 'nama', 'jenis_kelamin',
+        'tempat_lahir', 'tanggal_lahir', 'agama', 'alamat',
+        'nama_ayah', 'pekerjaan_ayah', 'nama_ibu', 'pekerjaan_ibu',
+        'nama_wali', 'pekerjaan_wali', 'telepon_ortu',
+    ];
+
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+    ];
 
     public function kelas(): BelongsToMany
     {

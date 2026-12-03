@@ -18,20 +18,33 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SiswaExcelController extends Controller
 {
+    /** Judul kolom berkas siswa — empat pertama wajib, sisanya biodata opsional. */
+    private const JUDUL = [
+        'NIS', 'NISN', 'Nama', 'Jenis Kelamin',
+        'Tempat Lahir', 'Tanggal Lahir', 'Agama', 'Alamat',
+        'Nama Ayah', 'Pekerjaan Ayah', 'Nama Ibu', 'Pekerjaan Ibu',
+        'Nama Wali', 'Pekerjaan Wali', 'Telepon Orang Tua',
+    ];
+
     public function template(): StreamedResponse
     {
-        return ExcelWorkbook::unduh('template-siswa.xlsx', ['NIS', 'NISN', 'Nama', 'Jenis Kelamin'], [
-            ['1001', '2011000001', 'Contoh Nama Siswa', 'L'],
+        return ExcelWorkbook::unduh('template-siswa.xlsx', self::JUDUL, [
+            ['1001', '2011000001', 'Contoh Nama Siswa', 'L', 'Bandung', '2010-05-17', 'Islam', 'Jl. Contoh No. 1', 'Nama Ayah', 'Wiraswasta', 'Nama Ibu', 'Ibu Rumah Tangga', '', '', '081200000000'],
         ]);
     }
 
     public function export(): StreamedResponse
     {
         $baris = Siswa::orderBy('nama')->get()
-            ->map(fn (Siswa $s) => [$s->nis, $s->nisn, $s->nama, $s->jenis_kelamin])
+            ->map(fn (Siswa $s) => [
+                $s->nis, $s->nisn, $s->nama, $s->jenis_kelamin,
+                $s->tempat_lahir, $s->tanggal_lahir?->format('Y-m-d'), $s->agama, $s->alamat,
+                $s->nama_ayah, $s->pekerjaan_ayah, $s->nama_ibu, $s->pekerjaan_ibu,
+                $s->nama_wali, $s->pekerjaan_wali, $s->telepon_ortu,
+            ])
             ->all();
 
-        return ExcelWorkbook::unduh('data-siswa.xlsx', ['NIS', 'NISN', 'Nama', 'Jenis Kelamin'], $baris);
+        return ExcelWorkbook::unduh('data-siswa.xlsx', self::JUDUL, $baris);
     }
 
     public function import(Request $request): JsonResponse
@@ -50,7 +63,8 @@ class SiswaExcelController extends Controller
             return ApiResponse::error('Berkas kosong.', [], 422);
         }
 
-        // Petakan kolom dari baris judul (urutan kolom bebas).
+        // Petakan kolom dari baris judul (urutan kolom bebas). Judul khusus
+        // (ayah/ibu/wali) diperiksa SEBELUM judul umum "nama".
         $judul = array_map(fn ($s) => strtolower(trim($s)), $barisFile[0]['sel']);
         $kol = [];
         foreach ($judul as $i => $nama) {
@@ -58,10 +72,32 @@ class SiswaExcelController extends Controller
                 $kol['nisn'] = $i;
             } elseif ($nama === 'nis') {
                 $kol['nis'] = $i;
-            } elseif (str_contains($nama, 'nama')) {
-                $kol['nama'] = $i;
             } elseif (str_contains($nama, 'kelamin') || $nama === 'jk') {
                 $kol['jenis_kelamin'] = $i;
+            } elseif (str_contains($nama, 'tempat lahir')) {
+                $kol['tempat_lahir'] = $i;
+            } elseif (str_contains($nama, 'tanggal lahir')) {
+                $kol['tanggal_lahir'] = $i;
+            } elseif (str_contains($nama, 'agama')) {
+                $kol['agama'] = $i;
+            } elseif (str_contains($nama, 'alamat')) {
+                $kol['alamat'] = $i;
+            } elseif (str_contains($nama, 'nama ayah')) {
+                $kol['nama_ayah'] = $i;
+            } elseif (str_contains($nama, 'pekerjaan ayah')) {
+                $kol['pekerjaan_ayah'] = $i;
+            } elseif (str_contains($nama, 'nama ibu')) {
+                $kol['nama_ibu'] = $i;
+            } elseif (str_contains($nama, 'pekerjaan ibu')) {
+                $kol['pekerjaan_ibu'] = $i;
+            } elseif (str_contains($nama, 'nama wali')) {
+                $kol['nama_wali'] = $i;
+            } elseif (str_contains($nama, 'pekerjaan wali')) {
+                $kol['pekerjaan_wali'] = $i;
+            } elseif (str_contains($nama, 'telepon')) {
+                $kol['telepon_ortu'] = $i;
+            } elseif (str_contains($nama, 'nama')) {
+                $kol['nama'] = $i;
             }
         }
 
@@ -104,13 +140,32 @@ class SiswaExcelController extends Controller
                 continue;
             }
 
+            // Biodata opsional: hanya kolom yang ada di berkas dan terisi
+            // yang ditulis; tanggal lahir diterima YYYY-MM-DD atau DD-MM-YYYY.
+            $biodata = [];
+            foreach (['tempat_lahir', 'agama', 'alamat', 'nama_ayah', 'pekerjaan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'nama_wali', 'pekerjaan_wali', 'telepon_ortu'] as $f) {
+                if (isset($kol[$f]) && ($sel[$kol[$f]] ?? '') !== '') {
+                    $biodata[$f] = $sel[$kol[$f]];
+                }
+            }
+            if (isset($kol['tanggal_lahir']) && ($sel[$kol['tanggal_lahir']] ?? '') !== '') {
+                $mentah = trim($sel[$kol['tanggal_lahir']]);
+                foreach (['Y-m-d', 'd-m-Y', 'd/m/Y'] as $fmt) {
+                    $dt = \DateTimeImmutable::createFromFormat($fmt, $mentah);
+                    if ($dt !== false) {
+                        $biodata['tanggal_lahir'] = $dt->format('Y-m-d');
+                        break;
+                    }
+                }
+            }
+
             $siswa = Siswa::withTrashed()->where('nisn', $nisn)->first();
             if ($siswa) {
                 $siswa->restore();
-                $siswa->update(['nis' => $nis !== '' ? $nis : $siswa->nis, 'nama' => $nama, 'jenis_kelamin' => $jk]);
+                $siswa->update(['nis' => $nis !== '' ? $nis : $siswa->nis, 'nama' => $nama, 'jenis_kelamin' => $jk, ...$biodata]);
                 $laporan['diperbarui']++;
             } else {
-                Siswa::create(['nis' => $nis !== '' ? $nis : null, 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => $jk]);
+                Siswa::create(['nis' => $nis !== '' ? $nis : null, 'nisn' => $nisn, 'nama' => $nama, 'jenis_kelamin' => $jk, ...$biodata]);
                 $laporan['berhasil']++;
             }
         }

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, getSession } from "@/lib/api";
 import { useLoad, useAksi } from "@/lib/useLoad";
 import {
   btnBiru, btnKecil, btnNetral, btnPrimer, Chip, ErrorBox, Loading, Modal, PesanBox, warnaStatusKirim,
@@ -86,6 +86,19 @@ function TabMonitoring({ kelasId }: { kelasId: number }) {
           teks={data.ringkasan.rapor_cetak_terkunci ? "Rapor terkunci" : "Rapor siap cetak"}
           warna={data.ringkasan.rapor_cetak_terkunci ? "merah" : "hijau"}
         />
+        <button
+          className={`${btnBiru} ml-auto`}
+          disabled={data.ringkasan.rapor_cetak_terkunci || aksi.sibuk}
+          title={data.ringkasan.rapor_cetak_terkunci ? "Leger terkunci sampai semua mapel terkirim" : undefined}
+          onClick={() =>
+            void aksi.jalankan(
+              () => api.download(`/wali-kelas/kelas/${kelasId}/leger.pdf`, "leger.pdf"),
+              "Leger diunduh."
+            )
+          }
+        >
+          Unduh Leger (PDF)
+        </button>
       </div>
       <PesanBox pesan={aksi.pesan} />
       <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
@@ -202,11 +215,19 @@ interface RaporData {
   kokurikuler: string | null;
   ekstrakurikuler: { kegiatan: string; keterangan: string | null }[];
   pkl: { nama_dudi: string; lokasi: string | null; tanggal_mulai: string | null; tanggal_selesai: string | null; nilai: number | null; keterangan: string | null } | null;
+  prestasi: { jenis_prestasi: string; keterangan: string | null }[];
+  keputusan: { keputusan: string; keterangan: string | null; label: string } | null;
+  semester: string;
   status_cetak: { terkunci: boolean; mapel_belum_terkirim: { mapel: string; guru: string; label_status: string }[] };
 }
 
 interface BarisEkskul {
   kegiatan: string;
+  keterangan: string;
+}
+
+interface BarisPrestasi {
+  jenis_prestasi: string;
   keterangan: string;
 }
 
@@ -309,8 +330,13 @@ function ModalSiswa({
   const [izin, setIzin] = useState(String(siswa.izin));
   const [alpa, setAlpa] = useState(String(siswa.alpa));
   const [ekskul, setEkskul] = useState<BarisEkskul[] | null>(null);
+  const [prestasi, setPrestasi] = useState<BarisPrestasi[] | null>(null);
   const [pkl, setPkl] = useState<IsiPkl | null>(null);
   const [pklTersimpan, setPklTersimpan] = useState(false);
+  const semesterGenap = getSession()?.konteks.semester === "genap";
+  const [keputusan, setKeputusan] = useState("");
+  const [keputusanKet, setKeputusanKet] = useState("");
+  const [keputusanDimuat, setKeputusanDimuat] = useState(false);
 
   const { data: catatan } = useLoad<{ catatan_html: string | null }>(
     () => api.get(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/catatan`),
@@ -328,6 +354,14 @@ function ModalSiswa({
     () => api.get(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/pkl`),
     [kelasId, siswa.siswa_id]
   );
+  const { data: prestasiData } = useLoad<{ jenis_prestasi: string; keterangan: string | null }[]>(
+    () => api.get(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/prestasi`),
+    [kelasId, siswa.siswa_id]
+  );
+  const { data: keputusanData } = useLoad<{ keputusan: { keputusan: string; keterangan: string | null } | null }>(
+    () => api.get(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/keputusan`),
+    [kelasId, siswa.siswa_id]
+  );
   const { data: rapor, reload: muatRapor } = useLoad<RaporData>(
     () => api.get(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/rapor`),
     [kelasId, siswa.siswa_id]
@@ -338,6 +372,20 @@ function ModalSiswa({
       setEkskul(ekskulData.map((e) => ({ kegiatan: e.kegiatan, keterangan: e.keterangan ?? "" })));
     }
   }, [ekskulData, ekskul]);
+
+  useEffect(() => {
+    if (prestasiData && prestasi === null) {
+      setPrestasi(prestasiData.map((p) => ({ jenis_prestasi: p.jenis_prestasi, keterangan: p.keterangan ?? "" })));
+    }
+  }, [prestasiData, prestasi]);
+
+  useEffect(() => {
+    if (keputusanData && !keputusanDimuat) {
+      setKeputusan(keputusanData.keputusan?.keputusan ?? "");
+      setKeputusanKet(keputusanData.keputusan?.keterangan ?? "");
+      setKeputusanDimuat(true);
+    }
+  }, [keputusanData, keputusanDimuat]);
 
   useEffect(() => {
     if (pklData && pkl === null) {
@@ -376,6 +424,17 @@ function ModalSiswa({
           .filter((e) => e.kegiatan.trim() !== "")
           .map((e) => ({ kegiatan: e.kegiatan.trim(), keterangan: e.keterangan.trim() || null })),
       });
+      await api.put(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/prestasi`, {
+        items: (prestasi ?? [])
+          .filter((p) => p.jenis_prestasi.trim() !== "")
+          .map((p) => ({ jenis_prestasi: p.jenis_prestasi.trim(), keterangan: p.keterangan.trim() || null })),
+      });
+      if (semesterGenap && keputusan !== "") {
+        await api.put(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/keputusan`, {
+          keputusan,
+          keterangan: keputusanKet.trim() || null,
+        });
+      }
       if (pkl && pkl.nama_dudi.trim() !== "") {
         await api.put(`/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/pkl`, {
           nama_dudi: pkl.nama_dudi.trim(),
@@ -493,6 +552,47 @@ function ModalSiswa({
               + Tambah Ekstrakurikuler
             </button>
           </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Baris di atas hanya isian Anda; keterangan dari guru pembina ekskul tampil di rapor tetapi diisi dari panel pembina.
+          </p>
+        </div>
+
+        <div>
+          <p className="mb-1 text-sm font-medium text-slate-700">Prestasi Siswa</p>
+          <div className="space-y-2">
+            {(prestasi ?? []).map((baris, i) => (
+              <div key={i} className="flex gap-2">
+                <input
+                  value={baris.jenis_prestasi}
+                  onChange={(e) =>
+                    setPrestasi((lama) => (lama ?? []).map((b, j) => (j === i ? { ...b, jenis_prestasi: e.target.value } : b)))
+                  }
+                  placeholder="Jenis prestasi, mis. Juara 1 LKS Tingkat Kabupaten"
+                  className="w-2/5 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                />
+                <input
+                  value={baris.keterangan}
+                  onChange={(e) =>
+                    setPrestasi((lama) => (lama ?? []).map((b, j) => (j === i ? { ...b, keterangan: e.target.value } : b)))
+                  }
+                  placeholder="Keterangan"
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                />
+                <button
+                  onClick={() => setPrestasi((lama) => (lama ?? []).filter((_, j) => j !== i))}
+                  className={btnKecil}
+                >
+                  Hapus
+                </button>
+              </div>
+            ))}
+            <button
+              onClick={() => setPrestasi((lama) => [...(lama ?? []), { jenis_prestasi: "", keterangan: "" }])}
+              className={btnKecil}
+            >
+              + Tambah Prestasi
+            </button>
+          </div>
         </div>
 
         <div>
@@ -569,6 +669,40 @@ function ModalSiswa({
           )}
         </div>
 
+        {semesterGenap && (
+          <div>
+            <p className="mb-1 text-sm font-medium text-slate-700">Keputusan Akhir Tahun (Semester Genap)</p>
+            <p className="mb-2 text-xs text-slate-500">
+              Hasil rapat dewan guru: siswa dinyatakan naik kelas atau lulus (khusus kelas XII). Tampil di rapor semester genap.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm font-medium text-slate-700">
+                Keputusan
+                <select
+                  value={keputusan}
+                  onChange={(e) => setKeputusan(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                >
+                  <option value="">— Belum diputuskan —</option>
+                  <option value="naik">Naik Kelas</option>
+                  <option value="tidak_naik">Tidak Naik Kelas</option>
+                  <option value="lulus">Lulus (Kelas XII)</option>
+                  <option value="tidak_lulus">Tidak Lulus (Kelas XII)</option>
+                </select>
+              </label>
+              <label className="block text-sm font-medium text-slate-700">
+                Keterangan
+                <input
+                  value={keputusanKet}
+                  onChange={(e) => setKeputusanKet(e.target.value)}
+                  placeholder="Mis. Memenuhi syarat kenaikan kelas"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
         <PesanBox pesan={aksi.pesan} />
         <button onClick={() => void simpanCatatanKehadiran()} disabled={aksi.sibuk} className={btnPrimer}>
           {aksi.sibuk ? "Menyimpan…" : "Simpan Catatan, Kehadiran & Pelengkap"}
@@ -582,6 +716,17 @@ function ModalSiswa({
               warna={terkunci ? "merah" : "hijau"}
             />
             <button
+              onClick={() =>
+                void api.download(
+                  `/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/identitas.pdf`,
+                  `identitas-${siswa.nama.replace(/\s+/g, "-")}.pdf`
+                )
+              }
+              className={`${btnNetral} ml-auto`}
+            >
+              Halaman Identitas (PDF)
+            </button>
+            <button
               disabled={terkunci}
               onClick={() =>
                 void api.download(
@@ -589,7 +734,7 @@ function ModalSiswa({
                   `rapor-${siswa.nama.replace(/\s+/g, "-")}.pdf`
                 )
               }
-              className={`${btnBiru} ml-auto`}
+              className={btnBiru}
             >
               Unduh PDF
             </button>
@@ -647,6 +792,18 @@ function ModalSiswa({
                   <span className="font-medium text-slate-700">PKL:</span>{" "}
                   {rapor.pkl ? `${rapor.pkl.nama_dudi}${rapor.pkl.nilai !== null ? ` (nilai ${String(rapor.pkl.nilai).replace(".", ",")})` : ""}` : "tidak ada"}
                 </p>
+                <p>
+                  <span className="font-medium text-slate-700">Prestasi:</span>{" "}
+                  {rapor.prestasi.length
+                    ? rapor.prestasi.map((p) => p.jenis_prestasi).join("; ")
+                    : "tidak ada"}
+                </p>
+                {rapor.semester === "genap" && (
+                  <p>
+                    <span className="font-medium text-slate-700">Keputusan:</span>{" "}
+                    {rapor.keputusan ? rapor.keputusan.label : "belum diputuskan"}
+                  </p>
+                )}
               </div>
             </div>
           )}

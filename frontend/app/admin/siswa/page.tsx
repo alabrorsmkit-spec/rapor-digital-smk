@@ -68,6 +68,29 @@ export default function SiswaAdminPage() {
                 { value: "P", label: "Perempuan" },
               ],
             },
+            { key: "tempat_lahir", label: "Tempat Lahir", grup: "Identitas Siswa" },
+            { key: "tanggal_lahir", label: "Tanggal Lahir", tipe: "date" },
+            {
+              key: "agama",
+              label: "Agama",
+              tipe: "select",
+              options: [
+                { value: "Islam", label: "Islam" },
+                { value: "Kristen Protestan", label: "Kristen Protestan" },
+                { value: "Katolik", label: "Katolik" },
+                { value: "Hindu", label: "Hindu" },
+                { value: "Buddha", label: "Buddha" },
+                { value: "Konghucu", label: "Konghucu" },
+              ],
+            },
+            { key: "alamat", label: "Alamat", penuh: true },
+            { key: "nama_ayah", label: "Nama Ayah", grup: "Data Orang Tua / Wali" },
+            { key: "pekerjaan_ayah", label: "Pekerjaan Ayah" },
+            { key: "nama_ibu", label: "Nama Ibu" },
+            { key: "pekerjaan_ibu", label: "Pekerjaan Ibu" },
+            { key: "nama_wali", label: "Nama Wali" },
+            { key: "pekerjaan_wali", label: "Pekerjaan Wali" },
+            { key: "telepon_ortu", label: "Telepon Orang Tua/Wali" },
           ]}
           toolbar={() => (
             <>

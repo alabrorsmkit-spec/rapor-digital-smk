@@ -119,6 +119,23 @@ class RaporService
             ->where('semester', $semester)
             ->first();
 
+        $prestasi = \App\Models\Prestasi::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->where('semester', $semester)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (\App\Models\Prestasi $p) => [
+                'jenis_prestasi' => $p->jenis_prestasi,
+                'keterangan' => $p->keterangan,
+            ])
+            ->values();
+
+        $keputusan = \App\Models\KeputusanKenaikan::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->first();
+
         return [
             'sekolah' => Pengaturan::ambil('nama_sekolah'),
             'alamat_sekolah' => Pengaturan::ambil('alamat_sekolah'),
@@ -131,6 +148,17 @@ class RaporService
                 'nisn' => $siswa->nisn,
                 'nama' => $siswa->nama,
                 'jenis_kelamin' => $siswa->jenis_kelamin,
+                'tempat_lahir' => $siswa->tempat_lahir,
+                'tanggal_lahir' => $siswa->tanggal_lahir?->format('Y-m-d'),
+                'agama' => $siswa->agama,
+                'alamat' => $siswa->alamat,
+                'nama_ayah' => $siswa->nama_ayah,
+                'pekerjaan_ayah' => $siswa->pekerjaan_ayah,
+                'nama_ibu' => $siswa->nama_ibu,
+                'pekerjaan_ibu' => $siswa->pekerjaan_ibu,
+                'nama_wali' => $siswa->nama_wali,
+                'pekerjaan_wali' => $siswa->pekerjaan_wali,
+                'telepon_ortu' => $siswa->telepon_ortu,
             ],
             'kelas' => [
                 'id' => $kelas->id,
@@ -160,9 +188,83 @@ class RaporService
                 'nilai' => $pkl->nilai,
                 'keterangan' => $pkl->keterangan,
             ] : null,
+            'prestasi' => $prestasi,
+            'keputusan' => $keputusan ? [
+                'keputusan' => $keputusan->keputusan,
+                'keterangan' => $keputusan->keterangan,
+                'label' => $this->labelKeputusan($keputusan->keputusan, $kelas->tingkat),
+            ] : null,
             'status_cetak' => $this->statusCetak($kelas, $semester),
         ];
     }
+    /** Label keputusan akhir tahun: kenaikan kelas atau kelulusan (XII). */
+    public function labelKeputusan(string $keputusan, int $tingkat): string
+    {
+        $romawi = [10 => 'X', 11 => 'XI', 12 => 'XII'];
+
+        return match ($keputusan) {
+            'naik' => 'Naik ke Kelas '.($romawi[$tingkat + 1] ?? ''),
+            'tidak_naik' => 'Tidak Naik Kelas (tetap di Kelas '.($romawi[$tingkat] ?? '').')',
+            'lulus' => 'LULUS',
+            'tidak_lulus' => 'TIDAK LULUS',
+            default => $keputusan,
+        };
+    }
+
+    /**
+     * Data leger satu kelas: matriks nilai rapor siswa × mapel pada semester,
+     * urutan mapel sama seperti rapor. Dipakai cetak leger wali kelas & admin.
+     */
+    public function dataLeger(Kelas $kelas, string $semester): array
+    {
+        $kelas->loadMissing(['jurusan', 'waliKelas', 'tahunAjaran']);
+        $pengampu = $this->pengampuKelas($kelas, $semester);
+
+        $siswaIds = \App\Models\KelasSiswa::where('kelas_id', $kelas->id)->where('status', 'aktif')->pluck('siswa_id');
+        $daftarSiswa = Siswa::whereIn('id', $siswaIds)->orderBy('nama')->get();
+
+        $baris = $daftarSiswa->map(function (Siswa $siswa) use ($pengampu) {
+            $nilai = [];
+            foreach ($pengampu as $gmk) {
+                $rapor = $this->hitung->hitungUntukSiswa($gmk, $siswa);
+                $nilai[] = $rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null;
+            }
+            $terisi = array_filter($nilai, fn ($n) => $n !== null);
+
+            return [
+                'nama' => $siswa->nama,
+                'nisn' => $siswa->nisn,
+                'nilai' => $nilai,
+                'jumlah' => $terisi === [] ? null : array_sum($terisi),
+                'rata_rata' => $terisi === [] ? null : round(array_sum($terisi) / count($terisi), 2),
+            ];
+        })->values();
+
+        return [
+            'sekolah' => Pengaturan::ambil('nama_sekolah'),
+            'alamat_sekolah' => Pengaturan::ambil('alamat_sekolah'),
+            'kepala_sekolah' => Pengaturan::ambil('kepala_sekolah') ?: null,
+            'nip_kepala_sekolah' => Pengaturan::ambil('nip_kepala_sekolah') ?: null,
+            'tempat_tanggal' => $this->tempatTanggal(),
+            'kelas' => [
+                'nama' => $kelas->nama,
+                'fase' => $kelas->tingkat === 10 ? 'Fase E' : 'Fase F',
+                'jurusan' => $kelas->jurusan->nama,
+                'wali_kelas' => $kelas->waliKelas?->nama,
+            ],
+            'tahun_ajaran' => $kelas->tahunAjaran->nama,
+            'semester' => $semester,
+            'semester_label' => $semester === 'ganjil' ? 'Ganjil' : 'Genap',
+            'mapel' => $pengampu->map(fn (GuruMapelKelas $g) => [
+                'kode' => $g->mapel->kode,
+                'nama' => $g->mapel->nama,
+                'kelompok' => $g->mapel->kelompok,
+            ])->values(),
+            'baris' => $baris,
+            'status_cetak' => $this->statusCetak($kelas, $semester),
+        ];
+    }
+
     /** "Tempat, Tanggal" untuk blok tanda tangan rapor, dari Pengaturan. */
     private function tempatTanggal(): ?string
     {

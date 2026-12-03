@@ -31,6 +31,7 @@ class SiswaController extends Controller
             'nisn' => ['required', 'string', 'max:15', Rule::unique('siswa', 'nisn')],
             'nama' => ['required', 'string', 'max:120'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
+            ...$this->aturanBiodata(),
         ]);
 
         return ApiResponse::success(Siswa::create($data), [], 201);
@@ -48,6 +49,7 @@ class SiswaController extends Controller
             'nisn' => ['sometimes', 'string', 'max:15', Rule::unique('siswa', 'nisn')->ignore($siswa->id)],
             'nama' => ['sometimes', 'string', 'max:120'],
             'jenis_kelamin' => ['sometimes', Rule::in(['L', 'P'])],
+            ...$this->aturanBiodata(),
         ]);
 
         $siswa->update($data);
@@ -60,5 +62,23 @@ class SiswaController extends Controller
         $siswa->delete(); // soft delete
 
         return ApiResponse::success(['deleted' => true]);
+    }
+
+    /** Biodata pelengkap halaman identitas rapor — semua opsional. */
+    private function aturanBiodata(): array
+    {
+        return [
+            'tempat_lahir' => ['nullable', 'string', 'max:60'],
+            'tanggal_lahir' => ['nullable', 'date'],
+            'agama' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'nama_ayah' => ['nullable', 'string', 'max:120'],
+            'pekerjaan_ayah' => ['nullable', 'string', 'max:120'],
+            'nama_ibu' => ['nullable', 'string', 'max:120'],
+            'pekerjaan_ibu' => ['nullable', 'string', 'max:120'],
+            'nama_wali' => ['nullable', 'string', 'max:120'],
+            'pekerjaan_wali' => ['nullable', 'string', 'max:120'],
+            'telepon_ortu' => ['nullable', 'string', 'max:30'],
+        ];
     }
 }

@@ -41,6 +41,12 @@ Route::middleware('auth:sanctum')->group(function () {
 // pengampu guru lain dijawab 404 oleh GuruController::gmk().
 Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function () {
     Route::get('/kelas-anda', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'index'])->name('guru.kelas-anda');
+    Route::get('/guru-mapel-kelas/{gmk}/perkembangan', [\App\Http\Controllers\Api\V1\Guru\PerkembanganController::class, 'index'])->name('guru.perkembangan');
+
+    Route::get('/ekskul', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'index'])->name('guru.ekskul.index');
+    Route::get('/ekskul/{pembinaId}/kelas', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'kelas'])->name('guru.ekskul.kelas');
+    Route::get('/ekskul/{pembinaId}/kelas/{kelasId}/siswa', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'siswa'])->name('guru.ekskul.siswa');
+    Route::put('/ekskul/{pembinaId}/kelas/{kelasId}/siswa/{siswaId}', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'siswaUpdate'])->name('guru.ekskul.siswa.update');
     Route::get('/pengingat', [\App\Http\Controllers\Api\V1\Guru\PengingatController::class, 'index'])->name('guru.pengingat');
     Route::get('/guru-mapel-kelas/{gmk}', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'show'])->name('guru.beranda-kelas');
 
@@ -92,6 +98,14 @@ Route::middleware(['auth:sanctum', 'role:wali_kelas'])->prefix('wali-kelas')->gr
     Route::put('/kelas/{kelasId}/siswa/{siswaId}/pkl', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'pklUpdate'])->name('wali.pkl.update');
     Route::delete('/kelas/{kelasId}/siswa/{siswaId}/pkl', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'pklDestroy'])->name('wali.pkl.destroy');
 
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/prestasi', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'prestasiIndex'])->name('wali.prestasi.index');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/prestasi', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'prestasiUpdate'])->name('wali.prestasi.update');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/keputusan', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'keputusanShow'])->name('wali.keputusan.show');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/keputusan', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'keputusanUpdate'])->name('wali.keputusan.update');
+
+    Route::get('/kelas/{kelasId}/leger.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'legerPdf'])->name('wali.leger.pdf');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/identitas.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'identitasPdf'])->name('wali.identitas.pdf');
+
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'preview'])->name('wali.rapor.preview');
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdf'])->name('wali.rapor.pdf');
     Route::get('/kelas/{kelasId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdfMassal'])->name('wali.rapor.pdf-massal');
@@ -104,6 +118,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/audit-log', [\App\Http\Controllers\Api\V1\Admin\AuditLogController::class, 'index'])->name('admin.audit-log');
     Route::get('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'index'])->name('admin.pengaturan.index');
     Route::put('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'update'])->name('admin.pengaturan.update');
+    Route::apiResource('pembina-ekskul', \App\Http\Controllers\Api\V1\Admin\PembinaEkskulController::class)
+        ->parameters(['pembina-ekskul' => 'pembinaEkskul']);
+    Route::get('/kelas/{kelasId}/leger.pdf', [\App\Http\Controllers\Api\V1\Admin\LegerController::class, 'pdf'])->name('admin.leger.pdf');
 
     Route::apiResource('tahun-ajaran', TahunAjaranController::class);
     Route::post('/tahun-ajaran/{tahun_ajaran}/aktifkan', [TahunAjaranController::class, 'aktifkan'])

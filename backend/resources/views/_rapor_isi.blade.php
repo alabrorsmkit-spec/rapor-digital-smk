@@ -55,6 +55,24 @@
         </tbody>
     </table>
 
+    <div class="seksi">Prestasi</div>
+    <table class="nilai">
+        <thead>
+            <tr><th style="width:5%">No</th><th style="width:35%">Jenis Prestasi</th><th>Keterangan</th></tr>
+        </thead>
+        <tbody>
+        @forelse ($rapor['prestasi'] ?? [] as $i => $p)
+            <tr>
+                <td class="tengah">{{ $i + 1 }}</td>
+                <td>{{ $p['jenis_prestasi'] }}</td>
+                <td>{{ $p['keterangan'] ?? '-' }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="3" class="tengah">Tidak ada prestasi yang dicapai pada semester ini</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+
     <div class="catatan">
         <div class="label">Deskripsi Capaian Kokurikuler</div>
         <div>{{ $rapor['kokurikuler'] ?? '-' }}</div>
@@ -81,6 +99,13 @@
         <div class="label">Catatan Wali Kelas</div>
         <div>{{ $rapor['catatan_wali_kelas'] ?? '-' }}</div>
     </div>
+
+    @if ($rapor['semester'] === 'genap' && !empty($rapor['keputusan']))
+    <div class="catatan">
+        <div class="label">Keputusan</div>
+        <div>Berdasarkan hasil rapat dewan guru, peserta didik dinyatakan: <strong>{{ $rapor['keputusan']['label'] }}</strong>@if (!empty($rapor['keputusan']['keterangan']))<br>{{ $rapor['keputusan']['keterangan'] }}@endif</div>
+    </div>
+    @endif
 
     <div class="catatan">
         <div class="label">Tanggapan Orang Tua/Wali</div>

@@ -22,9 +22,16 @@ const BADGE: Record<string, string> = {
 
 export default function GuruLayout({ children }: { children: ReactNode }) {
   const { data } = useLoad<KelompokMapel[]>(() => api.get("/guru/kelas-anda"));
+  const { data: penugasanEkskul } = useLoad<{ id: number }[]>(() => api.get("/guru/ekskul"));
 
   const menu: MenuItem[] = [
     { label: "Beranda", href: "/guru", ikon: "beranda", warna: "indigo" },
+    ...((penugasanEkskul ?? []).length > 0
+      ? [
+          { label: "Tugas Tambahan", seksi: true },
+          { label: "Pembina Ekstrakurikuler", href: "/guru/ekskul", ikon: "buku", warna: "rose" },
+        ]
+      : []),
     ...((data ?? []).length > 0 ? [{ label: "Mata Pelajaran", seksi: true }] : []),
     ...(data ?? []).map((k, i) => ({
       label: k.mapel.nama,

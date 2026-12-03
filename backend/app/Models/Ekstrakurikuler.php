@@ -9,7 +9,7 @@ class Ekstrakurikuler extends Model
 {
     protected $table = 'ekstrakurikuler';
 
-    protected $fillable = ['siswa_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'kegiatan', 'keterangan'];
+    protected $fillable = ['siswa_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'kegiatan', 'keterangan', 'pembina_id'];
 
     public function siswa(): BelongsTo
     {

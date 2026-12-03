@@ -37,7 +37,7 @@ interface BarisNilai {
   nilai: number | null;
 }
 
-const TAB = ["Beranda", "Bobot", "TP / Lingkup Materi", "Sumatif", "SAS", "Penilaian & Kirim"] as const;
+const TAB = ["Beranda", "Bobot", "TP / Lingkup Materi", "Sumatif", "SAS", "Penilaian & Kirim", "Perkembangan"] as const;
 
 export default function PengampuPage() {
   const params = useParams<{ gmkId: string }>();
@@ -88,6 +88,67 @@ export default function PengampuPage() {
       {tab === "Penilaian & Kirim" && (
         <TabPenilaian gmkId={gmkId} terkirim={terkirim} onTerkirim={() => void reload()} />
       )}
+      {tab === "Perkembangan" && <TabPerkembangan gmkId={gmkId} />}
+    </div>
+  );
+}
+
+interface PerkembanganResp {
+  mapel: { id: number; kode: string; nama: string };
+  kelas: string;
+  daftar: {
+    siswa_id: number;
+    nama: string;
+    riwayat: { tahun_ajaran: string; semester: string; kelas: string; nilai_rapor: number | null }[];
+  }[];
+}
+
+function TabPerkembangan({ gmkId }: { gmkId: number }) {
+  const { data, error, loading, reload } = useLoad<PerkembanganResp>(
+    () => api.get(`/guru/guru-mapel-kelas/${gmkId}/perkembangan`),
+    [gmkId]
+  );
+
+  if (loading) return <Loading />;
+  if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-slate-600">
+        Riwayat nilai akhir {data.mapel.nama} tiap siswa kelas ini pada semester-semester sebelumnya
+        (tahun ajaran dan kelas saat nilai itu diperoleh).
+      </p>
+      <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 text-left text-slate-500">
+              <th className="px-4 py-3 font-medium">Siswa</th>
+              <th className="px-4 py-3 font-medium">Riwayat Nilai Rapor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.daftar.map((s) => (
+              <tr key={s.siswa_id} className="border-b border-slate-100 align-top last:border-0">
+                <td className="whitespace-nowrap px-4 py-2.5 font-medium">{s.nama}</td>
+                <td className="px-4 py-2.5">
+                  {s.riwayat.length === 0 ? (
+                    <span className="text-slate-400">Belum ada riwayat</span>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {s.riwayat.map((r, i) => (
+                        <span key={i} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+                          {r.tahun_ajaran} {r.semester === "ganjil" ? "Ganjil" : "Genap"} · {r.kelas}:{" "}
+                          <strong>{r.nilai_rapor === null ? "—" : String(r.nilai_rapor).replace(".", ",")}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

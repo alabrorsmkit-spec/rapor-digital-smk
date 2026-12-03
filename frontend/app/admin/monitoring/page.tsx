@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/useLoad";
-import { Chip, ErrorBox, Loading, warnaStatusKirim } from "@/components/ui";
+import { btnKecil, Chip, ErrorBox, Loading, warnaStatusKirim } from "@/components/ui";
 
 interface BarisMonitoring {
   guru_mapel_kelas_id: number;
@@ -75,6 +75,12 @@ export default function MonitoringPage() {
                 teks={grup.ringkasan.rapor_cetak_terkunci ? "Rapor terkunci" : "Rapor siap cetak"}
                 warna={grup.ringkasan.rapor_cetak_terkunci ? "merah" : "hijau"}
               />
+              <button
+                className={`${btnKecil} ml-auto`}
+                onClick={() => void api.download(`/admin/kelas/${grup.kelas.id}/leger.pdf`, `leger-${grup.kelas.nama.replace(/\s+/g, "-")}.pdf`)}
+              >
+                Unduh Leger (PDF)
+              </button>
             </div>
             <table className="w-full text-sm">
               <tbody>
