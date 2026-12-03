@@ -96,7 +96,8 @@ class FiturResmiTest extends TestCase
         }
 
         app(HitungNilaiRapor::class)->hitungSemua($gmk);
-        $gmk->update(['status_kirim' => 'terkirim', 'dikirim_pada' => now(), 'dikirim_oleh' => 1]);
+        $adminId = User::where('username', 'admin')->firstOrFail()->id;
+        $gmk->update(['status_kirim' => 'terkirim', 'dikirim_pada' => now(), 'dikirim_oleh' => $adminId]);
     }
 
     public function test_prestasi_simpan_dan_masuk_rapor(): void
