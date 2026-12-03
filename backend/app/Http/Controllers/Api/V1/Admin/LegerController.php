@@ -18,21 +18,12 @@ class LegerController extends Controller
 {
     public function pdf(Request $request, int $kelasId, RaporService $raporService)
     {
-        try {
-            $konteks = Konteks::fromRequest($request);
+        $konteks = Konteks::fromRequest($request);
 
-            $kelas = Kelas::where('tahun_ajaran_id', $konteks['tahun_ajaran_id'])->findOrFail($kelasId);
-            $leger = $raporService->dataLeger($kelas, $konteks['semester']);
-            $namaFile = 'leger-'.preg_replace('/[^A-Za-z0-9]+/', '-', $kelas->nama).'.pdf';
+        $kelas = Kelas::where('tahun_ajaran_id', $konteks['tahun_ajaran_id'])->findOrFail($kelasId);
+        $leger = $raporService->dataLeger($kelas, $konteks['semester']);
+        $namaFile = 'leger-'.preg_replace('/[^A-Za-z0-9]+/', '-', $kelas->nama).'.pdf';
 
-            return Pdf::loadView('leger', ['leger' => $leger])->setPaper('a4', 'landscape')->download($namaFile);
-        } catch (\Throwable $e) {
-            // SEMENTARA (diagnosis 500 produksi): kembalikan pesan error asli.
-            return \App\Support\ApiResponse::error(
-                'DEBUG-LEGER: '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine(),
-                [],
-                500,
-            );
-        }
+        return Pdf::loadView('leger', ['leger' => $leger])->setPaper('a4', 'landscape')->download($namaFile);
     }
 }
