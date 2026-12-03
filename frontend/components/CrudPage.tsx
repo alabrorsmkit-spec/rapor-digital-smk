@@ -43,6 +43,9 @@ export default function CrudPage({
   aksiBaris,
   toolbar,
   perPage = 100,
+  onBukaForm,
+  renderSeksiTambahan,
+  setelahSimpan,
 }: {
   endpoint: string;
   kolom: Kolom[];
@@ -52,6 +55,12 @@ export default function CrudPage({
   aksiBaris?: (row: Baris, reload: () => void) => ReactNode;
   toolbar?: (reload: () => void) => ReactNode;
   perPage?: number;
+  /** Dipanggil setiap form dibuka: row = data yang diubah, null = tambah baru. */
+  onBukaForm?: (row: Baris | null) => void;
+  /** Seksi tambahan di dalam form, di bawah grid field (mis. editor relasi). */
+  renderSeksiTambahan?: (form: Baris) => ReactNode;
+  /** Dijalankan setelah simpan utama berhasil; false = form tetap terbuka. */
+  setelahSimpan?: (id: number) => Promise<boolean>;
 }) {
   const [cari, setCari] = useState("");
   const [kata, setKata] = useState("");
@@ -69,6 +78,7 @@ export default function CrudPage({
   function bukaTambah() {
     setNilai({});
     setForm({});
+    onBukaForm?.(null);
   }
 
   function bukaEdit(row: Baris) {
@@ -79,6 +89,7 @@ export default function CrudPage({
     }
     setNilai(awal);
     setForm(row);
+    onBukaForm?.(row);
   }
 
   async function simpan(e: React.FormEvent) {
@@ -95,6 +106,18 @@ export default function CrudPage({
       id ? "Perubahan disimpan." : "Data ditambahkan."
     );
     if (hasil !== null) {
+      if (setelahSimpan) {
+        const idHasil = id ?? (typeof (hasil as Baris).id === "number" ? ((hasil as Baris).id as number) : null);
+        if (idHasil !== null) {
+          const ok = await setelahSimpan(idHasil);
+          if (!ok) {
+            // Data utama tersimpan, tetapi seksi tambahan gagal: form tetap
+            // terbuka agar admin dapat membaca pesan galatnya dan mengulang.
+            void reload();
+            return;
+          }
+        }
+      }
       setForm(null);
       void reload();
     }
@@ -243,6 +266,7 @@ export default function CrudPage({
                 return simpul;
               })()}
             </div>
+            {renderSeksiTambahan?.(form)}
             <div className="-mx-6 -mb-6 mt-6 flex justify-end gap-2 rounded-b-3xl border-t border-slate-100 bg-slate-50/70 px-6 py-4">
               <button type="button" onClick={() => setForm(null)} className={btnNetral}>
                 Batal
