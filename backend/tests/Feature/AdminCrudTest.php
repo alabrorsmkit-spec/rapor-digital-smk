@@ -94,7 +94,7 @@ class AdminCrudTest extends TestCase
     {
         $guruId = $this->admin()->postJson('/api/v1/admin/guru', [
             'nama' => 'Guru Baru',
-            'nuptk' => '9999888877776666',
+            'nik' => '9999888877776666',
             'jenis_kelamin' => 'P',
         ])->assertCreated()
             ->assertJsonPath('data.user.username', '9999888877776666')
@@ -103,7 +103,7 @@ class AdminCrudTest extends TestCase
         $this->assertDatabaseHas('user_roles', ['role' => 'guru']);
 
         $ta = TahunAjaran::where('nama', '2026/2027')->firstOrFail();
-        // Login awal: password bawaan = NUPTK.
+        // Login awal: password bawaan = NIK.
         $this->postJson('/api/v1/auth/login', [
             'username' => '9999888877776666',
             'password' => '9999888877776666',

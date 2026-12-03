@@ -15,7 +15,7 @@ class Guru extends Model
 
     protected $table = 'guru';
 
-    protected $fillable = ['nama', 'nuptk', 'nip', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jenis_kelamin', 'foto_path'];
+    protected $fillable = ['nama', 'nik', 'nip', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jenis_kelamin', 'foto_path'];
 
     protected function casts(): array
     {

@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * CRUD guru (Bab 8.2): membuat guru sekaligus membuat akun users
- * (username awal = NUPTK) dan memberi peran guru.
+ * (username awal = NIK) dan memberi peran guru.
  */
 class GuruController extends Controller
 {
@@ -25,7 +25,7 @@ class GuruController extends Controller
 
         if ($search = $request->query('search')) {
             $query->where(fn ($q) => $q->where('nama', 'like', "%{$search}%")
-                ->orWhere('nuptk', 'like', "%{$search}%")
+                ->orWhere('nik', 'like', "%{$search}%")
                 ->orWhere('nip', 'like', "%{$search}%"));
         }
 
@@ -36,13 +36,13 @@ class GuruController extends Controller
     {
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:120'],
-            'nuptk' => ['required', 'string', 'max:20', Rule::unique('guru', 'nuptk')],
+            'nik' => ['required', 'string', 'max:20', Rule::unique('guru', 'nik')],
             'nip' => ['nullable', 'string', 'max:25', Rule::unique('guru', 'nip')],
             'tempat_lahir' => ['nullable', 'string', 'max:60'],
             'tanggal_lahir' => ['nullable', 'date'],
             'pendidikan_terakhir' => ['nullable', 'string', 'max:60'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
-            // Akun login: username bawaan = NUPTK, password bawaan = NUPTK
+            // Akun login: username bawaan = NIK, password bawaan = NIK
             // (admin dapat menentukan lain lewat field ini).
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')],
             'password' => ['nullable', 'string', 'min:6'],
@@ -52,9 +52,9 @@ class GuruController extends Controller
             $guru = Guru::create(collect($data)->except(['username', 'password'])->all());
 
             $user = User::create([
-                'username' => $data['username'] ?? $data['nuptk'],
+                'username' => $data['username'] ?? $data['nik'],
                 'name' => $data['nama'],
-                'password' => Hash::make($data['password'] ?? $data['nuptk']),
+                'password' => Hash::make($data['password'] ?? $data['nik']),
                 'guru_id' => $guru->id,
                 'is_active' => true,
             ]);
@@ -75,7 +75,7 @@ class GuruController extends Controller
     {
         $data = $request->validate([
             'nama' => ['sometimes', 'string', 'max:120'],
-            'nuptk' => ['sometimes', 'string', 'max:20', Rule::unique('guru', 'nuptk')->ignore($guru->id)],
+            'nik' => ['sometimes', 'string', 'max:20', Rule::unique('guru', 'nik')->ignore($guru->id)],
             'nip' => ['nullable', 'string', 'max:25', Rule::unique('guru', 'nip')->ignore($guru->id)],
             'tempat_lahir' => ['nullable', 'string', 'max:60'],
             'tanggal_lahir' => ['nullable', 'date'],

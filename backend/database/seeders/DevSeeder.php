@@ -42,16 +42,16 @@ class DevSeeder extends Seeder
 
         // --- Guru contoh (dari mockup & data UAS SMK IT AL-ABROR) ---
         $guruData = [
-            ['nama' => 'Mulyana', 'nuptk' => '1234567890123456', 'jk' => 'L'],
-            ['nama' => 'Eva Latipatul Huda', 'nuptk' => '2234567890123456', 'jk' => 'P'],
-            ['nama' => 'Fahmi Rahmatillah', 'nuptk' => '3234567890123456', 'jk' => 'L'],
-            ['nama' => 'Reza Renjani', 'nuptk' => '4234567890123456', 'jk' => 'L'],
+            ['nama' => 'Mulyana', 'nik' => '1234567890123456', 'jk' => 'L'],
+            ['nama' => 'Eva Latipatul Huda', 'nik' => '2234567890123456', 'jk' => 'P'],
+            ['nama' => 'Fahmi Rahmatillah', 'nik' => '3234567890123456', 'jk' => 'L'],
+            ['nama' => 'Reza Renjani', 'nik' => '4234567890123456', 'jk' => 'L'],
         ];
 
         $guru = [];
         foreach ($guruData as $g) {
             $guru[$g['nama']] = Guru::firstOrCreate(
-                ['nuptk' => $g['nuptk']],
+                ['nik' => $g['nik']],
                 [
                     'nama' => $g['nama'],
                     'jenis_kelamin' => $g['jk'],
@@ -60,7 +60,7 @@ class DevSeeder extends Seeder
             );
 
             $user = User::firstOrCreate(
-                ['username' => $g['nuptk']],
+                ['username' => $g['nik']],
                 [
                     'name' => $g['nama'],
                     'password' => Hash::make('password'),
@@ -90,7 +90,7 @@ class DevSeeder extends Seeder
         }
 
         // Mulyana = wali kelas XI TKJ 1 → peran tambahan wali_kelas (multi-peran).
-        User::where('username', $guru['Mulyana']->nuptk)->first()
+        User::where('username', $guru['Mulyana']->nik)->first()
             ?->userRoles()->firstOrCreate(['role' => UserRole::WALI_KELAS]);
 
         // --- Siswa contoh: 10 siswa XI TKJ 1 (mengikuti mockup), 5 di X dan XII ---

@@ -79,7 +79,7 @@ class PelengkapTest extends TestCase
     {
         $profil = $this->auth()->getJson('/api/v1/profil')->assertOk()->json('data');
         $this->assertSame('Mulyana', $profil['guru']['nama']);
-        $this->assertSame('1234567890123456', $profil['guru']['nuptk']);
+        $this->assertSame('1234567890123456', $profil['guru']['nik']);
         $this->assertNull($profil['foto_url']);
 
         $diubah = $this->auth()->putJson('/api/v1/profil', [

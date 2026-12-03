@@ -25,7 +25,7 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'username' => fake()->unique()->numerify('19##############'), // pola NUPTK
+            'username' => fake()->unique()->numerify('19##############'), // pola NIK
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'is_active' => true,

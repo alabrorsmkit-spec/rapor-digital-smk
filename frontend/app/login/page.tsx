@@ -117,14 +117,14 @@ export default function LoginPage() {
           </p>
 
           <label className="mt-6 block text-sm font-medium text-slate-700">
-            Username / NUPTK
+            Username / NIK
             <input
               required
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-              placeholder="Masukkan username atau NUPTK"
+              placeholder="Masukkan username atau NIK"
             />
           </label>
 

@@ -124,7 +124,7 @@ class AuthController extends Controller
             'guru' => $user->guru ? [
                 'id' => $user->guru->id,
                 'nama' => $user->guru->nama,
-                'nuptk' => $user->guru->nuptk,
+                'nik' => $user->guru->nik,
             ] : null,
         ];
     }

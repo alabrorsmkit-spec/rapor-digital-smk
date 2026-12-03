@@ -17,7 +17,7 @@ interface Profil {
   guru: {
     id: number;
     nama: string;
-    nuptk: string;
+    nik: string;
     nip: string | null;
     tempat_lahir: string | null;
     tanggal_lahir: string | null;
@@ -131,7 +131,7 @@ export default function ProfilPage() {
             <p className="text-lg font-semibold">{data.guru?.nama ?? data.name ?? data.username}</p>
             <p className="text-sm text-slate-500">
               Username: {data.username}
-              {data.guru && <> — NUPTK: {data.guru.nuptk}</>}
+              {data.guru && <> — NIK: {data.guru.nik}</>}
             </p>
             <input ref={berkasRef} type="file" accept="image/*" className="hidden" onChange={unggahFoto} />
             <button onClick={() => berkasRef.current?.click()} disabled={aksi.sibuk} className={`${btnNetral} mt-2`}>

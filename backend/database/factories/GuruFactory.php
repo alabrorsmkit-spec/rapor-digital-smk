@@ -14,7 +14,7 @@ class GuruFactory extends Factory
     {
         return [
             'nama' => fake()->name(),
-            'nuptk' => fake()->unique()->numerify('################'),
+            'nik' => fake()->unique()->numerify('################'),
             'nip' => null,
             'tempat_lahir' => fake()->city(),
             'tanggal_lahir' => fake()->dateTimeBetween('-55 years', '-25 years')->format('Y-m-d'),

@@ -13,7 +13,7 @@ export interface SessionUser {
   name: string | null;
   email: string | null;
   guru_id: number | null;
-  guru: { id: number; nama: string; nuptk: string } | null;
+  guru: { id: number; nama: string; nik: string } | null;
 }
 
 export interface Konteks {

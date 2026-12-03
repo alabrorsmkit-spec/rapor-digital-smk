@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 /**
  * Profil pengguna (Bab 8.1): lihat & ubah data diri, unggah foto.
  * Untuk akun guru, data kepegawaian (NIP, TTL, pendidikan) ikut diubah
- * pada tabel guru; NUPTK tidak dapat diubah (identitas & username login).
+ * pada tabel guru; NIK tidak dapat diubah (identitas & username login).
  */
 class ProfilController extends Controller
 {
@@ -98,7 +98,7 @@ class ProfilController extends Controller
             'guru' => $guru ? [
                 'id' => $guru->id,
                 'nama' => $guru->nama,
-                'nuptk' => $guru->nuptk,
+                'nik' => $guru->nik,
                 'nip' => $guru->nip,
                 'tempat_lahir' => $guru->tempat_lahir,
                 'tanggal_lahir' => $guru->tanggal_lahir?->format('Y-m-d'),

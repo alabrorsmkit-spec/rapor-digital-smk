@@ -31,7 +31,7 @@ export default function GuruAdminPage() {
         judulForm="Guru"
         kolom={[
           { key: "nama", label: "Nama" },
-          { key: "nuptk", label: "NUPTK" },
+          { key: "nik", label: "NIK" },
           {
             key: "jenis_kelamin",
             label: "JK",
@@ -48,8 +48,8 @@ export default function GuruAdminPage() {
         ]}
         fields={[
           { key: "nama", label: "Nama Guru", required: true },
-          { key: "nuptk", label: "NUPTK (jadi username & password awal)", required: true },
-          { key: "nip", label: "NIP" },
+          { key: "nik", label: "NIK (jadi username & password awal)", required: true },
+          { key: "nip", label: "NIP (opsional)" },
           {
             key: "jenis_kelamin",
             label: "Jenis Kelamin",
