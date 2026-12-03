@@ -209,6 +209,8 @@ function TabBobot({ gmkId, terkirim }: { gmkId: number; terkirim: boolean }) {
   if (loading) return <Loading />;
   if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
 
+  const totalIsian = (Number(sumatif) || 0) + (Number(sas) || 0);
+
   async function simpan() {
     const hasil = await aksi.jalankan(
       () =>
@@ -227,7 +229,7 @@ function TabBobot({ gmkId, terkirim }: { gmkId: number; terkirim: boolean }) {
     <div className="max-w-xl space-y-3 rounded-2xl bg-white p-5 shadow-sm">
       <p className="text-sm text-slate-600">
         Bobot disimpan mentah (mis. 1 dan 1 untuk 50:50, atau 2 dan 1). Persentase hanya tampilan turunan.
-        Saat ini: Sumatif {data.persentase.sumatif}% — SAS {data.persentase.sas}%.
+        Dari isian saat ini: Sumatif {totalIsian > 0 ? Math.round(((Number(sumatif) || 0) / totalIsian) * 1000) / 10 : 0}% — SAS {totalIsian > 0 ? Math.round(((Number(sas) || 0) / totalIsian) * 1000) / 10 : 0}% (tersimpan: Sumatif {data.persentase.sumatif}% — SAS {data.persentase.sas}%).
       </p>
       <div className="grid grid-cols-3 gap-3">
         <Field label="Jam / Minggu">
@@ -701,7 +703,15 @@ function TabPenilaian({ gmkId, terkirim, onTerkirim }: { gmkId: number; terkirim
 
   return (
     <div className="space-y-3">
-      <PesanBox pesan={aksi.pesan} />
+      <div className="flex flex-wrap items-center gap-2">
+        <PesanBox pesan={aksi.pesan} />
+        <button
+          className={`${btnNetral} ml-auto`}
+          onClick={() => void api.download(`/guru/guru-mapel-kelas/${gmkId}/daftar-nilai.pdf`, "daftar-nilai.pdf")}
+        >
+          Cetak Daftar Nilai (PDF)
+        </button>
+      </div>
       {belumLengkap && (
         <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           <p className="font-semibold">Belum dapat dikirim — siswa berikut belum lengkap:</p>

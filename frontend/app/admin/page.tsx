@@ -57,6 +57,75 @@ export default function AdminBeranda() {
           {data.pengampu.persen_terkirim}% terkirim. Rincian per kelas ada di menu Monitoring Nilai.
         </p>
       </div>
+      <KartuAktivitas />
+    </div>
+  );
+}
+
+interface BarisAktivitas {
+  id: number;
+  waktu: string | null;
+  nama: string;
+  username: string;
+  peran: string | null;
+  keterangan: string;
+  berhasil: boolean;
+  ip_address: string | null;
+}
+
+function waktuLalu(iso: string | null): string {
+  if (!iso) return "-";
+  const detik = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (detik < 60) return "baru saja";
+  const menit = Math.floor(detik / 60);
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  if (hari < 30) return `${hari} hari lalu`;
+  return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function KartuAktivitas() {
+  const { data, error, loading } = useLoad<BarisAktivitas[]>(async () => {
+    const hasil = await api.getMeta<BarisAktivitas[]>("/admin/aktivitas?per_page=10");
+    return hasil.data;
+  });
+
+  return (
+    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
+      <h2 className="font-semibold">Aktivitas Login Terakhir</h2>
+      {loading && <p className="mt-3 text-sm text-slate-500">Memuat…</p>}
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {data && data.length === 0 && <p className="mt-3 text-sm text-slate-500">Belum ada aktivitas tercatat.</p>}
+      {data && data.length > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-500">
+                <th className="py-2 pr-3 font-medium">Pengguna</th>
+                <th className="py-2 pr-3 font-medium">Peran</th>
+                <th className="py-2 pr-3 font-medium">Aktivitas</th>
+                <th className="py-2 pr-3 font-medium">IP</th>
+                <th className="py-2 font-medium">Waktu</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((a) => (
+                <tr key={a.id} className="border-b border-slate-100 last:border-0">
+                  <td className="py-2 pr-3 font-medium">{a.nama}</td>
+                  <td className="py-2 pr-3">{a.peran ?? "-"}</td>
+                  <td className="py-2 pr-3">
+                    <Chip teks={a.keterangan} warna={a.berhasil ? "hijau" : "merah"} />
+                  </td>
+                  <td className="py-2 pr-3 text-slate-500">{a.ip_address ?? "-"}</td>
+                  <td className="py-2 text-slate-500">{waktuLalu(a.waktu)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

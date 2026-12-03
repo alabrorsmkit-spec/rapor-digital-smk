@@ -83,6 +83,35 @@ class RaporController extends WaliKelasController
     }
 
     /** Halaman identitas (keterangan diri) peserta didik — tanpa kunci cetak nilai. */
+    /** GET sampul.pdf — halaman sampul rapor satu siswa (tidak terkunci). */
+    public function sampulPdf(Request $request, int $kelasId, int $siswaId, RaporService $raporService)
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $this->pastikanAnggota($kelas, $siswaId);
+        $konteks = $this->konteks($request);
+
+        $siswa = Siswa::findOrFail($siswaId);
+        $data = $raporService->dataSampul($kelas, $siswa, $konteks['semester']);
+        $namaFile = 'sampul-'.preg_replace('/[^A-Za-z0-9]+/', '-', $siswa->nama).'.pdf';
+
+        return Pdf::loadView('sampul', ['daftar' => [$data]])->setPaper('a4')->download($namaFile);
+    }
+
+    /** GET sampul.pdf (kelas) — sampul rapor seluruh siswa satu kelas. */
+    public function sampulMassalPdf(Request $request, int $kelasId, RaporService $raporService)
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $konteks = $this->konteks($request);
+
+        $siswaIds = KelasSiswa::where('kelas_id', $kelas->id)->where('status', 'aktif')->pluck('siswa_id');
+        $daftar = Siswa::whereIn('id', $siswaIds)->orderBy('nama')->get()
+            ->map(fn (Siswa $s) => $raporService->dataSampul($kelas, $s, $konteks['semester']))
+            ->all();
+        $namaFile = 'sampul-'.preg_replace('/[^A-Za-z0-9]+/', '-', $kelas->nama).'.pdf';
+
+        return Pdf::loadView('sampul', ['daftar' => $daftar])->setPaper('a4')->download($namaFile);
+    }
+
     public function identitasPdf(Request $request, int $kelasId, int $siswaId, RaporService $raporService)
     {
         $kelas = $this->kelas($request, $kelasId);

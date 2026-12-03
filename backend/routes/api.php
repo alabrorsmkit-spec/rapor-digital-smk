@@ -42,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function () {
     Route::get('/kelas-anda', [\App\Http\Controllers\Api\V1\Guru\KelasAndaController::class, 'index'])->name('guru.kelas-anda');
     Route::get('/guru-mapel-kelas/{gmk}/perkembangan', [\App\Http\Controllers\Api\V1\Guru\PerkembanganController::class, 'index'])->name('guru.perkembangan');
+    Route::get('/guru-mapel-kelas/{gmk}/daftar-nilai.pdf', [\App\Http\Controllers\Api\V1\Guru\DaftarNilaiController::class, 'pdf'])->name('guru.daftar-nilai.pdf');
 
     Route::get('/ekskul', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'index'])->name('guru.ekskul.index');
     Route::get('/ekskul/{pembinaId}/kelas', [\App\Http\Controllers\Api\V1\Guru\EkskulController::class, 'kelas'])->name('guru.ekskul.kelas');
@@ -105,6 +106,8 @@ Route::middleware(['auth:sanctum', 'role:wali_kelas'])->prefix('wali-kelas')->gr
 
     Route::get('/kelas/{kelasId}/leger.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'legerPdf'])->name('wali.leger.pdf');
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/identitas.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'identitasPdf'])->name('wali.identitas.pdf');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/sampul.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'sampulPdf'])->name('wali.sampul.pdf');
+    Route::get('/kelas/{kelasId}/sampul.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'sampulMassalPdf'])->name('wali.sampul.pdf-massal');
 
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'preview'])->name('wali.rapor.preview');
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdf'])->name('wali.rapor.pdf');
@@ -116,6 +119,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');
     Route::get('/monitoring', MonitoringController::class)->name('admin.monitoring');
     Route::get('/audit-log', [\App\Http\Controllers\Api\V1\Admin\AuditLogController::class, 'index'])->name('admin.audit-log');
+    Route::get('/aktivitas', [\App\Http\Controllers\Api\V1\Admin\AktivitasController::class, 'index'])->name('admin.aktivitas');
+    Route::apiResource('akun-admin', \App\Http\Controllers\Api\V1\Admin\AkunAdminController::class)
+        ->parameters(['akun-admin' => 'user'])
+        ->only(['index', 'store', 'update', 'destroy']);
+    Route::post('/akun-admin/{user}/reset-password', [\App\Http\Controllers\Api\V1\Admin\AkunAdminController::class, 'resetPassword'])->name('admin.akun-admin.reset');
     Route::get('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'index'])->name('admin.pengaturan.index');
     Route::put('/pengaturan', [\App\Http\Controllers\Api\V1\Admin\PengaturanController::class, 'update'])->name('admin.pengaturan.update');
     Route::apiResource('pembina-ekskul', \App\Http\Controllers\Api\V1\Admin\PembinaEkskulController::class)

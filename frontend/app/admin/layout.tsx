@@ -18,6 +18,7 @@ const MENU: MenuItem[] = [
   { label: "Pembina Ekstrakurikuler", href: "/admin/pembina-ekskul", ikon: "buku", warna: "rose" },
   { label: "Sistem", seksi: true },
   { label: "Audit Log", href: "/admin/audit-log", ikon: "berkas", warna: "rose" },
+  { label: "Akun Admin", href: "/admin/akun-admin", ikon: "orang", warna: "cyan" },
   { label: "Pengaturan", href: "/admin/pengaturan", ikon: "gerigi", warna: "slate" },
 ];
 

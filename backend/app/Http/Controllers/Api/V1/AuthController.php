@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\LogAktivitas;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Support\ApiResponse;
@@ -30,6 +31,8 @@ class AuthController extends Controller
         $user = User::where('username', $validated['username'])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
+            LogAktivitas::catat($user, $validated['username'], 'login', false, $request->ip());
+
             return ApiResponse::error(
                 'Username atau password salah.',
                 ['username' => ['Kredensial tidak cocok dengan data kami.']],
@@ -38,12 +41,16 @@ class AuthController extends Controller
         }
 
         if (! $user->is_active) {
+            LogAktivitas::catat($user, $validated['username'], 'login', false, $request->ip());
+
             return ApiResponse::error(
                 'Akun ini nonaktif. Hubungi admin sekolah.',
                 ['username' => ['Akun nonaktif.']],
                 403,
             );
         }
+
+        LogAktivitas::catat($user, $validated['username'], 'login', true, $request->ip());
 
         $token = $user->createToken('auth-token')->plainTextToken;
         $ta = TahunAjaran::find($validated['tahun_ajaran_id']);
@@ -89,6 +96,8 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
+        LogAktivitas::catat($request->user(), $request->user()->username, 'logout', true, $request->ip());
+
         $request->user()->currentAccessToken()->delete();
 
         return ApiResponse::success(['message' => 'Berhasil keluar.']);

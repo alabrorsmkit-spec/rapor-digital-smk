@@ -274,4 +274,32 @@ class RaporService
 
         return collect([$tempat ?: null, $teksTanggal])->filter()->implode(', ') ?: null;
     }
+
+    /**
+     * Data halaman sampul rapor (ala tombol "Sampul" RDM): identitas sekolah
+     * dan peserta didik saja, tanpa nilai — tidak terkunci status kirim.
+     */
+    public function dataSampul(Kelas $kelas, Siswa $siswa, string $semester): array
+    {
+        $kelas->loadMissing(['jurusan', 'tahunAjaran']);
+
+        return [
+            'sekolah' => Pengaturan::ambil('nama_sekolah'),
+            'alamat_sekolah' => Pengaturan::ambil('alamat_sekolah'),
+            'siswa' => [
+                'nama' => $siswa->nama,
+                'nis' => $siswa->nis,
+                'nisn' => $siswa->nisn,
+            ],
+            'kelas' => [
+                'nama' => $kelas->nama,
+                'tingkat' => $kelas->tingkat,
+                'fase' => $kelas->tingkat === 10 ? 'E' : 'F',
+                'jurusan' => $kelas->jurusan?->nama,
+            ],
+            'tahun_ajaran' => $kelas->tahunAjaran?->nama,
+            'semester' => $semester,
+            'semester_label' => $semester === 'ganjil' ? 'Ganjil' : 'Genap',
+        ];
+    }
 }

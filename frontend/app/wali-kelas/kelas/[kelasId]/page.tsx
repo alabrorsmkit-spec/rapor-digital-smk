@@ -254,19 +254,31 @@ function TabSiswa({ kelasId }: { kelasId: number }) {
     [kelasId]
   );
   const [dipilih, setDipilih] = useState<BarisKehadiran | null>(null);
+  const aksi = useAksi();
+
+  async function unduh(path: string, namaFile: string) {
+    await aksi.jalankan(() => api.download(path, namaFile));
+  }
 
   if (loading) return <Loading />;
   if (error || !data) return <ErrorBox pesan={error ?? "Gagal memuat"} cobaLagi={() => void reload()} />;
 
   return (
     <div className="space-y-3">
+      <PesanBox pesan={aksi.pesan} />
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm text-slate-600">
           Klik siswa untuk mengisi catatan & kehadiran, melihat pratinjau rapor, dan mengunduh PDF.
         </p>
         <button
-          className={`${btnBiru} ml-auto`}
-          onClick={() => void api.download(`/wali-kelas/kelas/${kelasId}/rapor.pdf`, "rapor-semua.pdf")}
+          className={`${btnNetral} ml-auto`}
+          onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/sampul.pdf`, "sampul-semua.pdf")}
+        >
+          Unduh Sampul Satu Kelas (PDF)
+        </button>
+        <button
+          className={btnBiru}
+          onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/rapor.pdf`, "rapor-semua.pdf")}
         >
           Unduh Rapor Satu Kelas (PDF)
         </button>
@@ -290,9 +302,29 @@ function TabSiswa({ kelasId }: { kelasId: number }) {
                 <td className="px-4 py-2.5">{s.izin}</td>
                 <td className="px-4 py-2.5">{s.alpa}</td>
                 <td className="px-4 py-2.5">
-                  <button onClick={() => setDipilih(s)} className={btnKecil}>
-                    Catatan, Kehadiran & Rapor
-                  </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    <button onClick={() => setDipilih(s)} className={btnKecil}>
+                      Catatan, Kehadiran & Rapor
+                    </button>
+                    <button
+                      onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/siswa/${s.siswa_id}/rapor.pdf`, `rapor-${s.nama.replace(/\s+/g, "-")}.pdf`)}
+                      className={btnKecil}
+                    >
+                      Rapor
+                    </button>
+                    <button
+                      onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/siswa/${s.siswa_id}/identitas.pdf`, `identitas-${s.nama.replace(/\s+/g, "-")}.pdf`)}
+                      className={btnKecil}
+                    >
+                      Identitas
+                    </button>
+                    <button
+                      onClick={() => void unduh(`/wali-kelas/kelas/${kelasId}/siswa/${s.siswa_id}/sampul.pdf`, `sampul-${s.nama.replace(/\s+/g, "-")}.pdf`)}
+                      className={btnKecil}
+                    >
+                      Sampul
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -725,6 +757,17 @@ function ModalSiswa({
               className={`${btnNetral} ml-auto`}
             >
               Halaman Identitas (PDF)
+            </button>
+            <button
+              onClick={() =>
+                void api.download(
+                  `/wali-kelas/kelas/${kelasId}/siswa/${siswa.siswa_id}/sampul.pdf`,
+                  `sampul-${siswa.nama.replace(/\s+/g, "-")}.pdf`
+                )
+              }
+              className={btnNetral}
+            >
+              Sampul (PDF)
             </button>
             <button
               disabled={terkunci}
