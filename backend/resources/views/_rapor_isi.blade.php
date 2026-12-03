@@ -10,7 +10,9 @@
         <tr><td class="label">Nama Peserta Didik</td><td>: {{ $rapor['siswa']['nama'] }}</td>
             <td class="label">Kelas</td><td>: {{ $rapor['kelas']['nama'] }}</td></tr>
         <tr><td class="label">NIS / NISN</td><td>: {{ $rapor['siswa']['nis'] ?? '-' }} / {{ $rapor['siswa']['nisn'] }}</td>
-            <td class="label">Jurusan</td><td>: {{ $rapor['kelas']['jurusan'] }}</td></tr>
+            <td class="label">Fase</td><td>: {{ $rapor['kelas']['fase'] ?? '-' }}</td></tr>
+        <tr><td class="label">Jurusan</td><td>: {{ $rapor['kelas']['jurusan'] }}</td>
+            <td class="label">Semester</td><td>: {{ $rapor['semester_label'] }}</td></tr>
     </table>
 
     <table class="nilai">
@@ -18,7 +20,12 @@
             <tr><th style="width:5%">No</th><th style="width:28%">Mata Pelajaran</th><th style="width:12%">Nilai Akhir</th><th style="width:15%">Predikat</th><th>Capaian Kompetensi</th></tr>
         </thead>
         <tbody>
+        @php $kelompokAktif = null; $huruf = 0; @endphp
         @foreach ($rapor['nilai'] as $i => $n)
+            @if (($n['kelompok'] ?? null) !== $kelompokAktif)
+                @php $kelompokAktif = $n['kelompok'] ?? null; $huruf++; @endphp
+                <tr><td colspan="5" class="grup">{{ chr(64 + $huruf) }}. Kelompok {{ $kelompokAktif ?? 'Lainnya' }}</td></tr>
+            @endif
             <tr>
                 <td class="tengah">{{ $i + 1 }}</td>
                 <td>{{ $n['mapel'] }}</td>
@@ -29,6 +36,40 @@
         @endforeach
         </tbody>
     </table>
+
+    <div class="seksi">Ekstrakurikuler</div>
+    <table class="nilai">
+        <thead>
+            <tr><th style="width:5%">No</th><th style="width:35%">Kegiatan Ekstrakurikuler</th><th>Keterangan</th></tr>
+        </thead>
+        <tbody>
+        @forelse ($rapor['ekstrakurikuler'] as $i => $e)
+            <tr>
+                <td class="tengah">{{ $i + 1 }}</td>
+                <td>{{ $e['kegiatan'] }}</td>
+                <td>{{ $e['keterangan'] ?? '-' }}</td>
+            </tr>
+        @empty
+            <tr><td colspan="3" class="tengah">Tidak mengikuti kegiatan ekstrakurikuler</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+
+    <div class="catatan">
+        <div class="label">Deskripsi Capaian Kokurikuler</div>
+        <div>{{ $rapor['kokurikuler'] ?? '-' }}</div>
+    </div>
+
+    @if (!empty($rapor['pkl']))
+    <div class="seksi">Praktik Kerja Lapangan (PKL)</div>
+    <table class="identitas">
+        <tr><td class="label">Nama DU/DI</td><td>: {{ $rapor['pkl']['nama_dudi'] }}</td>
+            <td class="label">Nilai</td><td>: {{ $rapor['pkl']['nilai'] !== null ? rtrim(rtrim(number_format($rapor['pkl']['nilai'], 2, ',', '.'), '0'), ',') : '-' }}</td></tr>
+        <tr><td class="label">Lokasi</td><td>: {{ $rapor['pkl']['lokasi'] ?? '-' }}</td>
+            <td class="label">Periode</td><td>: @if ($rapor['pkl']['tanggal_mulai']){{ \Carbon\Carbon::parse($rapor['pkl']['tanggal_mulai'])->locale('id')->translatedFormat('d F Y') }}@endif @if ($rapor['pkl']['tanggal_selesai'])&ndash; {{ \Carbon\Carbon::parse($rapor['pkl']['tanggal_selesai'])->locale('id')->translatedFormat('d F Y') }}@endif</td></tr>
+        <tr><td class="label">Keterangan</td><td colspan="3">: {{ $rapor['pkl']['keterangan'] ?? '-' }}</td></tr>
+    </table>
+    @endif
 
     <table class="kehadiran">
         <tr><td class="label">Sakit</td><td>: {{ $rapor['kehadiran']['sakit'] }} hari</td>
@@ -41,8 +82,16 @@
         <div>{{ $rapor['catatan_wali_kelas'] ?? '-' }}</div>
     </div>
 
+    <div class="catatan">
+        <div class="label">Tanggapan Orang Tua/Wali</div>
+        <div class="garis-tulis"></div>
+        <div class="garis-tulis"></div>
+        <div class="garis-tulis"></div>
+    </div>
+
     <table class="ttd">
         <tr>
+            <td>Mengetahui,<br>Orang Tua/Wali<br><br><br><br><br>( ______________________ )</td>
             <td>Mengetahui,<br>Kepala Sekolah<br><br><br><br><strong>{{ $rapor['kepala_sekolah'] ?? '______________________' }}</strong>@if (!empty($rapor['nip_kepala_sekolah']))<br>NIP. {{ $rapor['nip_kepala_sekolah'] }}@endif</td>
             <td>@if (!empty($rapor['tempat_tanggal'])){{ $rapor['tempat_tanggal'] }}<br>@endif Wali Kelas<br><br><br><br><br><strong>{{ $rapor['kelas']['wali_kelas'] ?? '______________________' }}</strong></td>
         </tr>

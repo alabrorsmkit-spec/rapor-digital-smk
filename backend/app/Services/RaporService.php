@@ -25,14 +25,24 @@ class RaporService
         private MonitoringService $monitoring,
     ) {}
 
-    /** @return Collection<int, GuruMapelKelas> pengampu kelas pada semester, urut nama mapel */
+    /**
+     * @return Collection<int, GuruMapelKelas> pengampu kelas pada semester,
+     * urut kelompok mapel (Umum → Kejuruan → Pilihan) lalu urutan_rapor,
+     * sesuai susunan tabel rapor.
+     */
     public function pengampuKelas(Kelas $kelas, string $semester): Collection
     {
+        $bobotKelompok = ['Umum' => 0, 'Kejuruan' => 1, 'Pilihan' => 2];
+
         return GuruMapelKelas::with(['mapel', 'guru'])
             ->where('kelas_id', $kelas->id)
             ->where('semester', $semester)
             ->get()
-            ->sortBy(fn (GuruMapelKelas $g) => $g->mapel->nama)
+            ->sortBy([
+                fn (GuruMapelKelas $g) => $bobotKelompok[$g->mapel->kelompok] ?? 3,
+                fn (GuruMapelKelas $g) => $g->mapel->urutan_rapor ?? 999,
+                fn (GuruMapelKelas $g) => $g->mapel->nama,
+            ])
             ->values();
     }
 
@@ -71,6 +81,7 @@ class RaporService
             return [
                 'mapel' => $gmk->mapel->nama,
                 'kode_mapel' => $gmk->mapel->kode,
+                'kelompok' => $gmk->mapel->kelompok,
                 'nilai_rapor' => $rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null,
                 'predikat' => Predikat::dariNilai($rapor->nilai_rapor !== null ? (float) $rapor->nilai_rapor : null, $gmk->ambangPredikat()),
                 'capaian' => $rapor->capaian_plain,
@@ -85,6 +96,24 @@ class RaporService
             ->first();
 
         $catatan = CatatanWaliKelas::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->where('semester', $semester)
+            ->first();
+
+        $ekstrakurikuler = \App\Models\Ekstrakurikuler::where('siswa_id', $siswa->id)
+            ->where('kelas_id', $kelas->id)
+            ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
+            ->where('semester', $semester)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (\App\Models\Ekstrakurikuler $e) => [
+                'kegiatan' => $e->kegiatan,
+                'keterangan' => $e->keterangan,
+            ])
+            ->values();
+
+        $pkl = \App\Models\Pkl::where('siswa_id', $siswa->id)
             ->where('kelas_id', $kelas->id)
             ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
             ->where('semester', $semester)
@@ -106,6 +135,8 @@ class RaporService
             'kelas' => [
                 'id' => $kelas->id,
                 'nama' => $kelas->nama,
+                'tingkat' => $kelas->tingkat,
+                'fase' => $kelas->tingkat === 10 ? 'Fase E' : 'Fase F',
                 'jurusan' => $kelas->jurusan->nama,
                 'wali_kelas' => $kelas->waliKelas?->nama,
             ],
@@ -119,6 +150,16 @@ class RaporService
                 'alpa' => $kehadiran?->alpa ?? 0,
             ],
             'catatan_wali_kelas' => $catatan?->catatan_plain,
+            'kokurikuler' => $catatan?->kokurikuler_plain,
+            'ekstrakurikuler' => $ekstrakurikuler,
+            'pkl' => $pkl ? [
+                'nama_dudi' => $pkl->nama_dudi,
+                'lokasi' => $pkl->lokasi,
+                'tanggal_mulai' => $pkl->tanggal_mulai?->format('Y-m-d'),
+                'tanggal_selesai' => $pkl->tanggal_selesai?->format('Y-m-d'),
+                'nilai' => $pkl->nilai,
+                'keterangan' => $pkl->keterangan,
+            ] : null,
             'status_cetak' => $this->statusCetak($kelas, $semester),
         ];
     }

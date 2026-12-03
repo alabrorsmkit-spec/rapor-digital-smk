@@ -65,6 +65,62 @@ class CatatanKehadiranController extends WaliKelasController
         ]);
     }
 
+    public function kokurikulerShow(Request $request, int $kelasId, int $siswaId): JsonResponse
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $this->pastikanAnggota($kelas, $siswaId);
+        $konteks = $this->konteks($request);
+
+        $catatan = $this->cariCatatan($kelas->id, $siswaId, $kelas->tahun_ajaran_id, $konteks['semester']);
+
+        return ApiResponse::success([
+            'siswa_id' => $siswaId,
+            'kokurikuler_html' => $catatan?->kokurikuler_html,
+            'kokurikuler_plain' => $catatan?->kokurikuler_plain,
+        ]);
+    }
+
+    public function kokurikulerUpdate(Request $request, int $kelasId, int $siswaId): JsonResponse
+    {
+        $kelas = $this->kelas($request, $kelasId);
+        $this->pastikanAnggota($kelas, $siswaId);
+        $konteks = $this->konteks($request);
+
+        $data = $request->validate([
+            'kokurikuler_html' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $html = SanitasiHtml::bersihkan($data['kokurikuler_html']);
+
+        $catatan = $this->cariCatatan($kelas->id, $siswaId, $kelas->tahun_ajaran_id, $konteks['semester']);
+
+        if ($catatan) {
+            $catatan->update([
+                'kokurikuler_html' => $html,
+                'kokurikuler_plain' => SanitasiHtml::kePlain($html),
+                'ditulis_oleh' => $request->user()->id,
+            ]);
+        } else {
+            $catatan = CatatanWaliKelas::create([
+                'siswa_id' => $siswaId,
+                'kelas_id' => $kelas->id,
+                'tahun_ajaran_id' => $kelas->tahun_ajaran_id,
+                'semester' => $konteks['semester'],
+                'catatan_html' => '',
+                'catatan_plain' => '',
+                'kokurikuler_html' => $html,
+                'kokurikuler_plain' => SanitasiHtml::kePlain($html),
+                'ditulis_oleh' => $request->user()->id,
+            ]);
+        }
+
+        return ApiResponse::success([
+            'siswa_id' => $siswaId,
+            'kokurikuler_html' => $catatan->kokurikuler_html,
+            'kokurikuler_plain' => $catatan->kokurikuler_plain,
+        ]);
+    }
+
     /** Daftar kehadiran seluruh siswa kelas (untuk halaman wali kelas). */
     public function kehadiranIndex(Request $request, int $kelasId): JsonResponse
     {

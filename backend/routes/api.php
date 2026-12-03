@@ -84,6 +84,14 @@ Route::middleware(['auth:sanctum', 'role:wali_kelas'])->prefix('wali-kelas')->gr
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/kehadiran', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kehadiranShow'])->name('wali.kehadiran.show');
     Route::put('/kelas/{kelasId}/siswa/{siswaId}/kehadiran', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kehadiranUpdate'])->name('wali.kehadiran.update');
 
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/kokurikuler', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kokurikulerShow'])->name('wali.kokurikuler.show');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/kokurikuler', [\App\Http\Controllers\Api\V1\WaliKelas\CatatanKehadiranController::class, 'kokurikulerUpdate'])->name('wali.kokurikuler.update');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/ekstrakurikuler', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'ekstrakurikulerIndex'])->name('wali.ekstrakurikuler.index');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/ekstrakurikuler', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'ekstrakurikulerUpdate'])->name('wali.ekstrakurikuler.update');
+    Route::get('/kelas/{kelasId}/siswa/{siswaId}/pkl', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'pklShow'])->name('wali.pkl.show');
+    Route::put('/kelas/{kelasId}/siswa/{siswaId}/pkl', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'pklUpdate'])->name('wali.pkl.update');
+    Route::delete('/kelas/{kelasId}/siswa/{siswaId}/pkl', [\App\Http\Controllers\Api\V1\WaliKelas\PelengkapRaporController::class, 'pklDestroy'])->name('wali.pkl.destroy');
+
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'preview'])->name('wali.rapor.preview');
     Route::get('/kelas/{kelasId}/siswa/{siswaId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdf'])->name('wali.rapor.pdf');
     Route::get('/kelas/{kelasId}/rapor.pdf', [\App\Http\Controllers\Api\V1\WaliKelas\RaporController::class, 'pdfMassal'])->name('wali.rapor.pdf-massal');

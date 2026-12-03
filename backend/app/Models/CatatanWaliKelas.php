@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CatatanWaliKelas extends Model
 {
     
-    protected $fillable = ['siswa_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'catatan_html', 'catatan_plain', 'ditulis_oleh'];
+    protected $fillable = ['siswa_id', 'kelas_id', 'tahun_ajaran_id', 'semester', 'catatan_html', 'catatan_plain', 'kokurikuler_html', 'kokurikuler_plain', 'ditulis_oleh'];
 
     protected $table = 'catatan_wali_kelas';
 

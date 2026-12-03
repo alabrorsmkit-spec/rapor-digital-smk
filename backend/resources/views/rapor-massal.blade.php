@@ -16,7 +16,10 @@
     .tengah { text-align: center; }
     .catatan { border: 1px solid #333; padding: 8px; margin-bottom: 16px; }
     .catatan .label { margin-bottom: 4px; }
-    .ttd td { width: 50%; text-align: center; padding-top: 10px; }
+    .ttd td { width: 33.33%; text-align: center; padding-top: 10px; vertical-align: top; }
+    .grup { background: #f0f0f0; font-weight: bold; }
+    .seksi { font-weight: bold; margin: 4px 0 6px; }
+    .garis-tulis { border-bottom: 1px dotted #666; height: 20px; }
     .pisah { page-break-after: always; }
 </style>
 </head>
